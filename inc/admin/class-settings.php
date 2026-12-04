@@ -290,7 +290,7 @@ class Settings implements Hookable {
 						'default'     => 'agenda',
 						'description' => sprintf(
 							/* translators: %s : home url */
-							__( 'You can modify the URL prefix for the agendas. For example, the default prefix is <code>agenda</code>, so URLs will look like <code>%s/agenda/agenda-name</code>.', 'openagenda' ),
+							__( 'You can modify the URL prefix for the agendas. For example, the default prefix is <code>agenda</code>, so URLs will look like <code>%s/agenda/agenda-name</code>. <br>Please be careful with this setting and <strong> make sure to setup <code>.htaccess</code> redirect should you change permalinks setting on a production site.</strong>', 'openagenda' ),
 							esc_url( get_home_url() )
 						),
 					),
