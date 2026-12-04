@@ -150,8 +150,7 @@ function openagenda_update_version() {
 		$is_existing_install = openagenda_is_existing_install();
 		update_option( 'openagenda_post_type_slug', $is_existing_install ? 'oa-calendar' : 'oa-agenda' );
 		if ( ! $is_existing_install ) {
-			// Have WordPress rebuild its URL rules with the new names.
-			delete_option( 'rewrite_rules' );
+			flush_rewrite_rules();
 		}
 	}
 
@@ -174,7 +173,7 @@ function openagenda_update_version() {
 function openagenda_is_existing_install() {
 	$calendars = get_posts(
 		array(
-			'post_type'   => 'oa-calendar',
+			'post_type'   => array( 'oa-calendar', 'oa-agenda' ),
 			'post_status' => array( 'publish', 'future', 'draft', 'pending', 'private', 'trash' ),
 			'numberposts' => 1,
 			'fields'      => 'ids',
@@ -204,7 +203,7 @@ function openagenda_set_rewrite_base() {
 		return;
 	}
 
-	$base = __( 'agenda', 'openagenda' );
+	$base = 'oa-calendar' === OPENAGENDA_POST_TYPE_SLUG ? __( 'calendar', 'openagenda' ) : __( 'agenda', 'openagenda' );
 	if ( 'oa-calendar' === OPENAGENDA_POST_TYPE_SLUG ) {
 		// The prefix in use is the one of the stored URL rules. Otherwise translate it in the site language, not the user's.
 		$found = preg_grep( '/^index\.php\?oa-calendar=\$matches\[1\]&oa-page=/', (array) get_option( 'rewrite_rules' ) );
