@@ -413,12 +413,6 @@ class Main {
 							'default'     => $default_tiles,
 							'description' => __( 'The default map tile link can be found in your Integrations settings.', 'openagenda' ),
 						),
-						'map_auto'       => array(
-							'name'    => 'map_auto',
-							'label'   => __( 'Automatically update map on scroll ?', 'openagenda' ),
-							'type'    => 'checkbox',
-							'default' => false,
-						),
 					),
 				),
 				'openagenda_filter_relative' => array(

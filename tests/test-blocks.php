@@ -173,11 +173,8 @@ class BlocksTest extends WP_UnitTestCase {
 	public function test_filter_blocks_use_the_defaults_of_the_panel() {
 		$this->go_to( get_permalink( $this->post_id ) );
 		$calendar = '<!-- wp:openagenda/filter {"filter":"calendar","shortcode":"openagenda_filter_calendar"%s} /-->';
-		$map      = '<!-- wp:openagenda/filter {"filter":"map","shortcode":"openagenda_filter_map"%s} /-->';
 		$this->assertSame( 'simpleDateRange', $this->get_params( do_blocks( sprintf( $calendar, '' ) ) )['type'] );
 		$this->assertSame( 'dateRange', $this->get_params( do_blocks( sprintf( $calendar, ',"filterSettings":{"type":"dateRange"}' ) ) )['type'] );
-		$this->assertFalse( $this->get_params( do_blocks( sprintf( $map, '' ) ) )['searchWithMap'] );
-		$this->assertTrue( $this->get_params( do_blocks( sprintf( $map, ',"filterSettings":{"map_auto":true}' ) ) )['searchWithMap'] );
 
 		$choice = '<!-- wp:openagenda/filter {"filter":"choice","shortcode":"openagenda_filter_choice","filterSettings":{"field":"city","page_size":""}} /-->';
 		$this->assertSame( 10, $this->get_params( do_blocks( $choice ) )['pageSize'] );
@@ -258,5 +255,29 @@ class BlocksTest extends WP_UnitTestCase {
 			}
 		}
 		$this->fail( 'Status region not found.' );
+	}
+
+	/**
+	 * The legacy location template only links to existing phone numbers.
+	 */
+	public function test_legacy_location_phone() {
+		$this->go_to( get_permalink( $this->post_id ) );
+		$agenda = $GLOBALS['openagenda'];
+		$agenda->the_event();
+		foreach ( array(
+			''           => 0,
+			'0240000000' => 1,
+		) as $phone => $expected ) {
+			$set_phone = function ( $value, $field ) use ( $phone ) {
+				return 'location.phone' === $field ? $phone : $value;
+			};
+			add_filter( 'openagenda_field', $set_phone, 10, 2 );
+			ob_start();
+			include OPENAGENDA_PATH . 'templates/legacy/event-location.php';
+			$html = ob_get_clean();
+			remove_filter( 'openagenda_field', $set_phone, 10 );
+			$this->assertStringContainsString( 'oa-event-location-name', $html );
+			$this->assertSame( $expected, substr_count( $html, 'href="tel:' ) );
+		}
 	}
 }
