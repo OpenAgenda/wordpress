@@ -1,0 +1,83 @@
+@mixin css_variables($prefix, $map) {
+
+	@each $key, $value in $map {
+		--#{$prefix}-#{$key}: #{$value};
+	}
+}
+
+@mixin helper($property, $prefix, $map) {
+
+	@each $key, $value in $map {
+		.#{$prefix}-#{$key} {
+			#{$property}: var(--#{$prefix}-#{$key});
+		}
+	}
+}
+
+@mixin spacing-helper($property, $prefix, $map) {
+
+	@each $key, $value in $map {
+		.#{$prefix}-p-#{$key} {
+			#{$property}: var(--#{$prefix}-spacing-#{$key});
+		}
+
+		.#{$prefix}-pb-#{$key} {
+			#{$property}-bottom: var(--#{$prefix}-spacing-#{$key});
+		}
+
+		.#{$prefix}-pt-#{$key} {
+			#{$property}-top: var(--#{$prefix}-spacing-#{$key});
+		}
+
+		.#{$prefix}-pl-#{$key} {
+			#{$property}-left: var(--#{$prefix}-spacing-#{$key});
+		}
+
+		.#{$prefix}-pr-#{$key} {
+			#{$property}-right: var(--#{$prefix}-spacing-#{$key});
+		}
+
+		.#{$prefix}-px-#{$key} {
+			#{$property}-left: var(--#{$prefix}-spacing-#{$key});
+			#{$property}-right: var(--#{$prefix}-spacing-#{$key});
+		}
+
+		.#{$prefix}-py-#{$key} {
+			#{$property}-top: var(--#{$prefix}-spacing-#{$key});
+			#{$property}-bottom: var(--#{$prefix}-spacing-#{$key});
+		}
+	}
+}
+
+// Dark line with a light one inside, so that it shows on any background or main color.
+@mixin focus-ring {
+	box-shadow: 0 0 0 2px var(--oa-focus-inner-color, #fff);
+	outline: 2px solid var(--oa-focus-color, #333);
+	outline-offset: 2px;
+}
+
+// Exceptions for the components of @openagenda/react-filters.
+@mixin filters-focus {
+
+	// Neighbouring days would cover the ring.
+	.oa-widget .rdrDay:focus-visible {
+		position: relative;
+		z-index: 1;
+	}
+
+	// The focused input of the select is only a few pixels wide.
+	.oa-widget [class*="-control"]:has(input[role="combobox"]:focus-visible) {
+
+		@include focus-ring;
+	}
+
+	.oa-widget input[role="combobox"]:focus-visible {
+		box-shadow: none;
+		outline: none;
+	}
+
+	// The opacity of inactive buttons also applies to their ring.
+	.oa-button[aria-disabled="true"]:focus-visible {
+		opacity: 0.75;
+	}
+}

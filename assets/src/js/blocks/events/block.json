@@ -1,0 +1,21 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "openagenda/events",
+    "version": "1.0.0",
+    "title": "Openagenda Event List",
+    "category": "openagenda",
+    "description": "Display event list.",
+    "icon": "location-alt",
+    "supports": {
+        "html": false
+    },
+    "attributes": {
+        "postId": {
+            "type": "integer"
+        }
+    },
+    "textdomain": "openagenda",
+    "editorScript": "file:./index.js",
+    "editorStyle": "file:./index.css"
+}

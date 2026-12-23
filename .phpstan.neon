@@ -1,0 +1,10 @@
+includes:
+    - vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+    level: 6
+    bootstrapFiles:
+        - .phpstan-bootstrap.php
+    paths:
+        - openagenda.php
+        - inc

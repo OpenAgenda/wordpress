@@ -32,7 +32,8 @@ switch ( $attendance_mode ) {
 <article id="event-<?php openagenda_field( 'uid' ); ?>" class="oa-event oa-list-item">
 	<div class="oa-event-wrapper">
 		<div class="oa-event-thumbnail">
-			<a class="oa-event-permalink" href="<?php echo esc_url( $permalink ); ?>" <?php echo $additional_attributes; ?>>
+			<?php // Same link as the title below: hidden from keyboard and screen reader users. ?>
+			<a class="oa-event-permalink" tabindex="-1" aria-hidden="true" href="<?php echo esc_url( $permalink ); ?>" <?php echo $additional_attributes; ?>>
 				<?php openagenda_event_image(); ?>
 			</a>
 		</div>
