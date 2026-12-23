@@ -153,6 +153,13 @@ class OpenAgenda {
 	protected $errors = array();
 
 	/**
+	 * Debug
+	 *
+	 * @var  bool $debug
+	 */
+	protected $debug = false;
+
+	/**
 	 * Parsed JSON response
 	 *
 	 * @var  array<string, mixed> $json
@@ -213,6 +220,7 @@ class OpenAgenda {
 		$settings      = get_option( 'openagenda_general_settings' );
 		$this->uid     = (string) $uid;
 		$this->api_key = ! empty( $settings['openagenda_api_key'] ) ? $settings['openagenda_api_key'] : '';
+		$this->debug   = ( defined( 'WP_DEBUG' ) && WP_DEBUG ) || ( defined( 'WP_DEBUG_LOG' ) && WP_DEBUG_LOG );
 
 		$this->options = $this->parse_options( $options, $use_context );
 		if ( ! empty( $this->get_option( 'api_key' ) ) ) {
@@ -648,12 +656,16 @@ class OpenAgenda {
 			);
 			$response     = wp_safe_remote_get( $this->get_request_url(), $args );
 			$this->source = 'request';
-			Logger::log( sprintf( 'OpenAgenda request URL : %s', $this->get_request_url() ) );
+			if ( $this->debug ) {
+				error_log( sprintf( 'OpenAgenda request URL : %s', $this->get_request_url() ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			}
 		}
 
 		if ( is_wp_error( $response ) ) {
 			$this->errors[] = $response;
-			Logger::log( sprintf( 'OpenAgenda request error : %s', sanitize_text_field( $response->get_error_message() ) ), 'error' );
+			if ( $this->debug ) {
+				error_log( sprintf( 'OpenAgenda request error : %s', sanitize_text_field( $response->get_error_message() ) ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			}
 		}
 
 		return $response;
