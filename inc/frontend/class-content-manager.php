@@ -27,6 +27,13 @@ class Content_Manager implements Hookable {
 	protected $template_has_block = false;
 
 	/**
+	 * Agendas to restore once the content of a post is rendered in the REST API
+	 *
+	 * @var  list<OpenAgenda|null>
+	 */
+	private $rest_agendas = array();
+
+	/**
 	 * Register all the hooks
 	 */
 	public function register_hooks() {
@@ -39,6 +46,8 @@ class Content_Manager implements Hookable {
 		add_filter( 'body_class', array( $this, 'body_class' ), 10, 1 );
 		add_filter( 'document_title_parts', array( $this, 'document_title_parts' ), 10, 1 );
 		add_filter( 'the_content', array( $this, 'the_content' ), 8, 1 );
+		add_filter( 'the_content', array( $this, 'start_rest_content' ), PHP_INT_MIN, 1 );
+		add_filter( 'the_content', array( $this, 'end_rest_content' ), PHP_INT_MAX, 1 );
 		add_filter( 'write_your_story', array( $this, 'write_your_story' ), 10, 2 );
 		add_filter( 'get_pages', array( $this, 'get_front_pages' ), 10, 2 );
 		add_action( 'pre_get_posts', array( $this, 'allow_calendars_front_page' ) );
@@ -320,6 +329,37 @@ class Content_Manager implements Hookable {
 			}
 		}
 
+		return $content;
+	}
+
+
+	/**
+	 * Starts the content of a post without the agenda of the previous one, as REST requests may render several posts.
+	 *
+	 * @param  string $content  Content.
+	 * @return string  $content
+	 */
+	public function start_rest_content( $content ) {
+		global $openagenda;
+		if ( wp_is_serving_rest_request() ) {
+			$this->rest_agendas[] = $openagenda;
+			$openagenda           = null;
+		}
+		return $content;
+	}
+
+
+	/**
+	 * Restores the agenda in use before the content of a post was rendered in a REST request.
+	 *
+	 * @param  string $content  Content.
+	 * @return string  $content
+	 */
+	public function end_rest_content( $content ) {
+		global $openagenda;
+		if ( ! empty( $this->rest_agendas ) ) {
+			$openagenda = array_pop( $this->rest_agendas );
+		}
 		return $content;
 	}
 

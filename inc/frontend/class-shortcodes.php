@@ -111,8 +111,8 @@ class Shortcodes implements Hookable {
 				$args['page']  = 1;
 			}
 
-			// Merge filters in URL.
-			if ( ! empty( $_GET ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			// Merge filters in URL. The parameters of REST requests are not event filters.
+			if ( ! empty( $_GET ) && ! wp_is_serving_rest_request() ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				$args = array_merge( $args, openagenda_sanitize_visitor_filters( $_GET, (int) $post_id ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			}
 
