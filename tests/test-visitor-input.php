@@ -1,0 +1,255 @@
+<?php
+/**
+ * Class VisitorInputTest
+ *
+ * @package Openagenda
+ */
+
+/**
+ * Checks that visitors cannot request unpublished events.
+ */
+class VisitorInputTest extends WP_Ajax_UnitTestCase {
+
+	/**
+	 * Agenda post ID.
+	 *
+	 * @var int
+	 */
+	private $post_id = 0;
+
+	/**
+	 * URLs requested from the API.
+	 *
+	 * @var array<string>
+	 */
+	private $urls = array();
+
+	/**
+	 * Create an agenda and capture API requests.
+	 */
+	public function setUp(): void {
+		parent::setUp();
+		require_once OPENAGENDA_PATH . 'inc/admin/class-ajax-handler.php';
+		$this->post_id = wp_insert_post(
+			array(
+				'post_type'   => OPENAGENDA_POST_TYPE_SLUG,
+				'post_title'  => 'Agenda',
+				'post_status' => 'publish',
+				'meta_input'  => array( 'oa-calendar-uid' => '76126842' ),
+			)
+		);
+		add_filter( 'pre_http_request', array( $this, 'capture_request' ), 10, 3 );
+	}
+
+	/**
+	 * Clean up globals.
+	 */
+	public function tearDown(): void {
+		remove_filter( 'pre_http_request', array( $this, 'capture_request' ), 10 );
+		$GLOBALS['openagenda'] = null;
+		$_GET                  = array();
+		$_REQUEST              = array();
+		parent::tearDown();
+	}
+
+	/**
+	 * Stores the requested URL and stops before any output or redirect.
+	 *
+	 * @param mixed                $preempt Short-circuit value.
+	 * @param array<string, mixed> $args    Request arguments.
+	 * @param string               $url     Requested URL.
+	 * @throws \RuntimeException Always.
+	 */
+	public function capture_request( $preempt, $args, $url ) {
+		$this->urls[] = $url;
+		throw new \RuntimeException( 'captured' );
+	}
+
+	/**
+	 * Runs one of the entry points with visitor input.
+	 *
+	 * @param string               $entry Entry point.
+	 * @param array<string, mixed> $input Visitor input.
+	 * @return string Requested URL.
+	 */
+	private function request( $entry, $input ) {
+		$GLOBALS['openagenda'] = null;
+		$this->urls            = array();
+		try {
+			switch ( $entry ) {
+				case 'page':
+					$this->go_to( add_query_arg( $input, get_permalink( $this->post_id ) ) );
+					break;
+				case 'shortcode':
+				case 'block':
+					$GLOBALS['post'] = get_post( $this->post_id ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+					$_GET            = $input;
+					if ( 'block' === $entry ) {
+						( new \OpenAgenda\Blocks( array( $this, 'entry_points' ) ) )->init_editor_agenda( $this->post_id );
+					} else {
+						do_shortcode( '[openagenda]' );
+					}
+					break;
+				case 'ajax':
+					$_GET     = array_merge( array( 'postId' => $this->post_id ), $input );
+					$_REQUEST = $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+					( new \OpenAgenda\Ajax_Handler() )->update_events();
+					break;
+				case 'adjacent':
+					$context = array(
+						'params'       => array( 'size' => 10 ),
+						'filters'      => $input,
+						'event_offset' => 1,
+					);
+					$this->adjacent( '76126842', $context );
+					break;
+			}
+		} catch ( \RuntimeException $e ) {
+			unset( $e );
+		}
+		return urldecode( (string) end( $this->urls ) );
+	}
+
+	/**
+	 * Calls the adjacent event handler.
+	 *
+	 * @param string               $uid     Agenda UID.
+	 * @param array<string, mixed> $context Navigation context.
+	 */
+	private function adjacent( $uid, $context ) {
+		$_GET = array(
+			'nonce'     => wp_create_nonce( 'get_adjacent_event' ),
+			'context'   => openagenda_encode_context( $context ),
+			'direction' => 'next',
+			'uid'       => $uid,
+			'post_id'   => $this->post_id,
+		);
+		( new \OpenAgenda\Ajax_Handler() )->get_adjacent_event();
+	}
+
+	/**
+	 * Entry points that read visitor input.
+	 *
+	 * @return array<string, array<string>>
+	 */
+	public function entry_points() {
+		return array(
+			'page'      => array( 'page' ),
+			'shortcode' => array( 'shortcode' ),
+			'block'     => array( 'block' ),
+			'ajax'      => array( 'ajax' ),
+			'adjacent'  => array( 'adjacent' ),
+		);
+	}
+
+	/**
+	 * Visitors cannot set the state filter, other filters still work.
+	 *
+	 * @dataProvider entry_points
+	 * @param string $entry Entry point.
+	 */
+	public function test_visitor_state_is_ignored( $entry ) {
+		$url = $this->request(
+			$entry,
+			array(
+				'state' => array( '0' ),
+				'city'  => array( 'Nantes' ),
+			)
+		);
+		$this->assertStringContainsString( 'city[0]=Nantes', $url );
+		$this->assertStringNotContainsString( 'state', $url );
+	}
+
+	/**
+	 * The "display all states" option still applies.
+	 *
+	 * @dataProvider entry_points
+	 * @param string $entry Entry point.
+	 */
+	public function test_all_states_option_still_applies( $entry ) {
+		update_post_meta( $this->post_id, 'oa-calendar-display-all-states', 'yes' );
+		$url = $this->request( $entry, array( 'city' => array( 'Nantes' ) ) );
+		$this->assertStringContainsString( 'state[0]=-1&state[1]=0&state[2]=1&state[3]=2', $url );
+	}
+
+	/**
+	 * A state set by the site in the agenda pre-filters still applies.
+	 *
+	 * @dataProvider entry_points
+	 * @param string $entry Entry point.
+	 */
+	public function test_site_pre_filter_wins_over_visitor( $entry ) {
+		update_post_meta( $this->post_id, 'oa-calendar-filters', 'https://openagenda.com/agenda?state=1' );
+		$this->assertStringContainsString( 'state=1', $this->request( $entry, array( 'state' => '0' ) ) );
+	}
+
+	/**
+	 * The event slug cannot add parameters to the request.
+	 *
+	 * @dataProvider entry_points
+	 * @param string $entry Entry point.
+	 */
+	public function test_slug_cannot_inject_parameters( $entry ) {
+		$this->request( $entry, array( 'slug' => '../../events?state=0&x=' ) );
+		$this->assertStringNotContainsString( 'state=0', (string) end( $this->urls ) );
+	}
+
+	/**
+	 * The agenda UID cannot add parameters to the request.
+	 */
+	public function test_adjacent_uid_cannot_inject_parameters() {
+		try {
+			$this->adjacent(
+				'76126842/events?state=0&x=',
+				array(
+					'params'       => array( 'size' => 10 ),
+					'filters'      => array(),
+					'event_offset' => 1,
+				)
+			);
+		} catch ( \RuntimeException $e ) {
+			unset( $e );
+		}
+		$this->assertStringNotContainsString( 'state=0', (string) end( $this->urls ) );
+	}
+
+	/**
+	 * Event navigation does not use the states of an agenda that is not published.
+	 */
+	public function test_adjacent_ignores_states_of_a_draft_agenda() {
+		update_post_meta( $this->post_id, 'oa-calendar-display-all-states', 'yes' );
+		wp_update_post(
+			array(
+				'ID'          => $this->post_id,
+				'post_status' => 'draft',
+			)
+		);
+		$url = $this->request( 'adjacent', array( 'state' => array( '0' ) ) );
+		$this->assertNotSame( '', $url );
+		$this->assertStringNotContainsString( 'state', $url );
+	}
+
+	/**
+	 * Visitors cannot read an agenda that is not published, its editors can.
+	 */
+	public function test_ajax_requires_a_readable_agenda() {
+		wp_update_post(
+			array(
+				'ID'          => $this->post_id,
+				'post_status' => 'draft',
+			)
+		);
+		$_GET     = array( 'postId' => $this->post_id );
+		$_REQUEST = $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		try {
+			ob_start();
+			( new \OpenAgenda\Ajax_Handler() )->update_events();
+		} catch ( \Exception $e ) {
+			unset( $e );
+		}
+		$this->assertSame( array(), $this->urls );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertNotSame( '', $this->request( 'ajax', array() ) );
+	}
+}

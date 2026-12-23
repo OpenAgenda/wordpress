@@ -42,6 +42,11 @@ class Ajax_Handler implements Hookable {
 			wp_send_json_error( new \WP_Error( 'missing-postid', __( 'No post ID was provided.', 'openagenda' ) ) );
 		}
 
+		// Visitors can only query published agendas.
+		if ( ! openagenda_is_agenda_readable( $post_id ) ) {
+			wp_send_json_error( new \WP_Error( 'unreadable-agenda', __( 'This agenda is not available.', 'openagenda' ) ), 403 );
+		}
+
 		$uid = (string) get_post_meta( $post_id, 'oa-calendar-uid', true );
 		if ( '' === $uid ) {
 			wp_send_json_error( new \WP_Error( 'wrong-calendar-id', __( 'The post ID provided does not refer to an agenda.', 'openagenda' ) ) );
@@ -70,6 +75,7 @@ class Ajax_Handler implements Hookable {
 				},
 				ARRAY_FILTER_USE_BOTH
 			);
+			$query = openagenda_sanitize_visitor_filters( $query, $post_id );
 			$args  = array_merge( $args, $query );
 		}
 
@@ -120,7 +126,7 @@ class Ajax_Handler implements Hookable {
 		$referer   = wp_get_referer();
 		$context   = openagenda_decode_context();
 		$direction = 'next' === $_GET['direction'] ? 'next' : 'previous';
-		$uid       = isset( $_GET['uid'] ) ? sanitize_text_field( wp_unslash( $_GET['uid'] ) ) : '';
+		$uid       = isset( $_GET['uid'] ) ? preg_replace( '/\D/', '', sanitize_text_field( wp_unslash( $_GET['uid'] ) ) ) : '';
 		$post_id   = isset( $_GET['post_id'] ) ? (int) $_GET['post_id'] : 0;
 
 		if ( ! $context || '' === $uid ) {
@@ -143,8 +149,19 @@ class Ajax_Handler implements Hookable {
 
 		// Prepare another query to fetch adjacent event.
 		$params  = $context['params'];
-		$filters = $context['filters'];
-		$from    = 'next' === $direction ? (int) $event_offset + 1 : (int) $event_offset - 1;
+		$filters = ! empty( $context['filters'] ) && is_array( $context['filters'] ) ? $context['filters'] : array();
+
+		// The context comes from the URL : only trust the state set by the site for this agenda.
+		$agenda_id = openagenda_is_agenda_readable( $post_id ) && get_post_meta( $post_id, 'oa-calendar-uid', true ) === $uid ? $post_id : 0;
+		$filters   = openagenda_sanitize_visitor_filters( $filters, $agenda_id );
+		if ( 0 !== $agenda_id ) {
+			$prefilters = openagenda_get_pre_filters( $agenda_id, $filters );
+			if ( isset( $prefilters['state'] ) ) {
+				$filters['state'] = $prefilters['state'];
+			}
+		}
+
+		$from = 'next' === $direction ? (int) $event_offset + 1 : (int) $event_offset - 1;
 		if ( 0 >= $from ) {
 			$from = 0;
 		}

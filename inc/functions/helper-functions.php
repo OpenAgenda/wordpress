@@ -697,6 +697,36 @@ function openagenda_get_pre_filters( $post_id = 0, $filters = array() ) {
 
 
 /**
+ * Tells whether the current visitor can see an agenda.
+ *
+ * @param   int $post_id Agenda ID.
+ * @return  bool
+ */
+function openagenda_is_agenda_readable( $post_id ) {
+	return 'publish' === get_post_status( $post_id ) || current_user_can( 'read_post', $post_id );
+}
+
+
+/**
+ * Removes the event state from the filters sent by a visitor.
+ *
+ * API keys with moderation rights and agenda keys give access to unpublished events,
+ * so only the site can choose the states to display. Visitors can only filter by state
+ * on agendas displaying all states.
+ *
+ * @param   array<string, mixed> $filters Filters sent by the visitor.
+ * @param   int                  $post_id Agenda ID.
+ * @return  array<string, mixed> Filters without the state, unless the agenda displays all states.
+ */
+function openagenda_sanitize_visitor_filters( $filters, $post_id = 0 ) {
+	if ( 0 === (int) $post_id || 'yes' !== get_post_meta( $post_id, 'oa-calendar-display-all-states', true ) ) {
+		unset( $filters['state'] );
+	}
+	return $filters;
+}
+
+
+/**
  * Retrieves the Event Rich Snippet object
  *
  * @param   string $uid UID of the event.

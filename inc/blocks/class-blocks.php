@@ -174,7 +174,7 @@ class Blocks implements Hookable {
 		);
 
 		if ( ! empty( $_GET ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$args = array_merge( $args, $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$args = array_merge( $args, openagenda_sanitize_visitor_filters( $_GET, (int) $post_id ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		}
 
 		$prefilters = openagenda_get_pre_filters( $post_id, $args );
