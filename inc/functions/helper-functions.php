@@ -366,7 +366,14 @@ function openagenda_get_shortcode_attributes( $attributes, $id = '' ) {
 				if ( is_array( $value ) ) {
 					$value = join( ',', $value );
 				}
-				return sprintf( '%s="%s"', $key, 'filters' !== $key ? sanitize_text_field( $value ) : $value );
+				if ( 'filters' !== $key ) {
+					// Brackets would end the shortcode, and quotes the attribute.
+					$value = str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), sanitize_text_field( $value ) );
+					if ( false !== strpos( $value, '"' ) ) {
+						return sprintf( "%s='%s'", $key, str_replace( "'", '&#039;', $value ) );
+					}
+				}
+				return sprintf( '%s="%s"', $key, $value );
 			},
 			array_keys( $attributes ),
 			array_values( $attributes )

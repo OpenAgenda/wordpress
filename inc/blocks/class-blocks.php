@@ -274,14 +274,19 @@ class Blocks implements Hookable {
 	 * @return string Block markup.
 	 */
 	public function render_filter_block( $attributes = array(), $content = '', $block = null ) {
+		global $openagenda;
+
 		$shortcode = ! empty( $attributes['shortcode'] ) ? sanitize_key( $attributes['shortcode'] ) : '';
 
 		if ( '' === $shortcode || ! shortcode_exists( $shortcode ) ) {
 			return '';
 		}
 
-		$this->init_editor_agenda();
-		$is_editor_preview  = wp_is_serving_rest_request() && ! is_singular( OPENAGENDA_POST_TYPE_SLUG );
+		// Agenda pages already have their agenda.
+		if ( ! $openagenda || wp_is_serving_rest_request() ) {
+			$this->init_editor_agenda();
+		}
+
 		$settings           = ! empty( $attributes['filterSettings'] ) && is_array( $attributes['filterSettings'] ) ? $attributes['filterSettings'] : array();
 		$atts               = \openagenda_get_shortcode_attributes( $settings );
 		$content            = do_shortcode( sprintf( '[%1$s %2$s]', $shortcode, $atts ), true );
@@ -306,9 +311,13 @@ class Blocks implements Hookable {
 			return '';
 		}
 
-		$is_editor_preview  = ! $openagenda && wp_is_serving_rest_request() && ! is_singular( OPENAGENDA_POST_TYPE_SLUG );
-		$settings           = ! empty( $attributes['settings'] ) && is_array( $attributes['settings'] ) ? $attributes['settings'] : array();
-		$settings['links']  = ! empty( $settings['links'] ) ? 'oa' : '';
+		$is_editor_preview = ! $openagenda && wp_is_serving_rest_request() && ! is_singular( OPENAGENDA_POST_TYPE_SLUG );
+		$settings          = ! empty( $attributes['settings'] ) && is_array( $attributes['settings'] ) ? $attributes['settings'] : array();
+		$settings['links'] = ! empty( $settings['links'] ) ? 'oa' : '';
+
+		// Encode filters to avoid brackets issues with do_shortcode().
+		$settings['filters'] = ! empty( $settings['filters'] ) ? rawurlencode( $settings['filters'] ) : '';
+
 		$atts               = \openagenda_get_shortcode_attributes( $settings );
 		$content            = do_shortcode( sprintf( '[%1$s %2$s]', $shortcode, $atts ), true );
 		$wrapper_attributes = get_block_wrapper_attributes();

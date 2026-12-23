@@ -36,8 +36,9 @@ export default function Edit({ attributes, setAttributes }) {
 	);
 
 	let agendaPostId = useSelect((select) => {
+		// The Widgets screen and the Customizer do not have this store.
 		const editor = select('core/editor');
-		return agendaPostType === editor.getEditedPostAttribute('type')
+		return agendaPostType === editor?.getEditedPostAttribute('type')
 			? editor.getEditedPostAttribute('id')
 			: 0;
 	}, []);
@@ -47,7 +48,7 @@ export default function Edit({ attributes, setAttributes }) {
 	}
 
 	if (0 === agendaPostId) {
-		agendaPostId = records.length > 0 ? records[0]?.id : 0;
+		agendaPostId = records?.[0]?.id ?? 0;
 	}
 
 	if (0 === agendaPostId) {
