@@ -132,7 +132,9 @@ class Shortcodes implements Hookable {
 
 		$list_header = \openagenda_is_archive() ? \openagenda_get_list_header_html( $atts['view'] ) : '';
 		$event_html  = \openagenda_get_events_html( $atts['view'], ! $atts['infinite_scroll'] );
-		$html        = sprintf( '%s<div data-container-id="oa-wrapper" role="status">%s</div>', $list_header, $event_html );
+
+		// Only short messages are announced to screen readers, not the whole list.
+		$html = sprintf( '%s<div data-container-id="oa-wrapper">%s</div><div class="oa-sr-text" role="status" data-oa-status></div>', $list_header, $event_html );
 		return apply_filters( 'openagenda_events_html', $html, $atts );
 	}
 

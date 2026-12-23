@@ -149,7 +149,6 @@
 }
 
 .oa-filters-search-here-button {
-	outline: none;
 	overflow: hidden;
 	transition-duration: 0.2s;
 	cursor: pointer;
@@ -235,32 +234,30 @@
 
 			&:hover,
 			&:focus {
-				background: var(--oa-main-color-lighter);
+				background: var(--oa-main-color-darker);
 				cursor: pointer;
 				color: white;
-				outline: 1px solid var(--oa-main-color-lighter);
 			}
 		}
 
 		.btn-link {
 			border: none;
 			background: transparent;
-			color: var(--oa-main-color);
+			color: var(--oa-gray-700);
+			text-decoration: underline;
 
 			&:hover,
 			&:focus {
 				background: transparent;
 				border: none;
-				color: var(--oa-main-color-lighter);
-				text-decoration: underline;
-				outline: none;
+				color: var(--oa-gray-900);
 			}
 		}
 
 		input[type="text"],
 		input[type="search"],
 		input.form-control {
-			border: 1px solid var(--oa-gray-300);
+			border: 1px solid var(--oa-gray-500);
 			border-radius: 0;
 			color: var(--oa-gray-700);
 			cursor: pointer;
@@ -270,8 +267,7 @@
 
 			&:hover,
 			&:focus {
-				cursor: pointer;
-				outline: 1px solid var(--oa-main-color-lighter);
+				border-color: var(--oa-gray-900);
 			}
 		}
 
@@ -310,7 +306,7 @@
 	.oa-search-widget {
 
 		.input-group {
-			border: 1px solid var(--oa-gray-300);
+			border: 1px solid var(--oa-gray-500);
 			border-radius: 0;
 			color: var(--oa-gray-700);
 			cursor: pointer;
@@ -320,7 +316,7 @@
 
 			&:focus-within,
 			&:hover {
-				border-color: var(--oa-main-color-lighter);
+				border-color: var(--oa-gray-900);
 			}
 		}
 
@@ -337,7 +333,6 @@
 			&:focus,
 			&:hover {
 				border: none;
-				outline: none;
 			}
 		}
 
@@ -346,15 +341,14 @@
 		}
 
 		button[type="submit"] {
-			color: var(--oa-main-color);
+			color: var(--oa-gray-700);
 			flex: 1;
 
 			&:hover,
 			&:focus {
 				background: transparent;
 				border: none;
-				color: var(--oa-main-color-lighter);
-				outline: 2px solid var(--oa-main-color-lighter);
+				color: var(--oa-gray-900);
 			}
 		}
 	}
@@ -399,7 +393,6 @@
 		&:hover,
 		&:focus {
 			cursor: pointer;
-			outline: 1px solid var(--oa-main-color-lighter);
 		}
 
 		.inactive-icon {
@@ -562,7 +555,6 @@
 	.rdrNextPrevButton {
 		box-sizing: inherit;
 		cursor: pointer;
-		outline: none;
 	}
 
 	.rdrPprevButton {
@@ -614,7 +606,6 @@
 			&:hover,
 			&:focus {
 				background: transparent;
-				outline: none;
 			}
 		}
 	}
@@ -632,10 +623,6 @@
 
 	.rdrDateInput {
 		position: relative;
-	}
-
-	.rdrDateInput input {
-		outline: none;
 	}
 
 	.rdrDateInput .rdrWarning {
@@ -741,7 +728,7 @@
 		border-radius: 4px;
 		background-color: #fff;
 		box-shadow: 0 1px 2px 0 rgba(35, 57, 66, 0.21);
-		border: 1px solid var(--oa-gray-300);
+		border: 1px solid var(--oa-gray-500);
 	}
 
 	.rdrDateDisplayItem input {
@@ -751,7 +738,7 @@
 		border: 0;
 		background: transparent;
 		width: 100%;
-		color: #849095;
+		color: var(--oa-gray-700);
 	}
 
 	.rdrDateDisplayItemActive,
@@ -760,7 +747,7 @@
 	}
 
 	.rdrDateDisplayItemActive input {
-		color: var(--oa-gray-400);
+		color: var(--oa-gray-900);
 	}
 
 	.rdrMonthAndYearWrapper {
@@ -779,7 +766,6 @@
 		border: 0;
 		padding: 10px 30px 10px 10px;
 		border-radius: 4px;
-		outline: 0;
 		color: #3e484f;
 		background: url("data:image/svg+xml;utf8,<svg width='9px' height='6px' viewBox='0 0 9 6' version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink'><g id='Artboard' stroke='none' stroke-width='1' fill='none' fill-rule='evenodd' transform='translate(-636.000000, -171.000000)' fill-opacity='0.368716033'><g id='input' transform='translate(172.000000, 37.000000)' fill='%230E242F' fill-rule='nonzero'><g id='Group-9' transform='translate(323.000000, 127.000000)'><path d='M142.280245,7.23952813 C141.987305,6.92353472 141.512432,6.92361662 141.219585,7.23971106 C140.926739,7.5558055 140.926815,8.06821394 141.219755,8.38420735 L145.498801,13 L149.780245,8.38162071 C150.073185,8.0656273 150.073261,7.55321886 149.780415,7.23712442 C149.487568,6.92102998 149.012695,6.92094808 148.719755,7.23694149 L145.498801,10.7113732 L142.280245,7.23952813 Z' id='arrow'></path></g></g></g></svg>") no-repeat;
 		background-position: right 8px center;
@@ -812,7 +798,6 @@
 
 	button.rdrNextPrevButton:hover {
 		border-color: var(--oa-main-color);
-		outline: none;
 		background-color: transparent;
 	}
 
@@ -863,7 +848,7 @@
 	.rdrWeekDay {
 		font-weight: 400;
 		line-height: 2.667em;
-		color: rgb(132, 144, 149);
+		color: var(--oa-gray-700);
 	}
 
 	button.rdrDay {
@@ -885,12 +870,7 @@
 		background: transparent;
 	}
 
-	.rdrDay:focus {
-		outline: 0;
-	}
-
 	.rdrDayNumber {
-		outline: 0;
 		font-weight: 300;
 		position: absolute;
 		left: 0;
@@ -1058,13 +1038,12 @@
 	button.rdrStaticRange {
 		background: transparent;
 		box-shadow: 0 1px 2px 0 rgba(35, 57, 66, 0.21);
-		border: 1px solid var(--oa-gray-300);
+		border: 1px solid var(--oa-gray-500);
 		border-radius: 4px;
 		color: inherit;
 		cursor: pointer;
 		display: block;
 		margin-bottom: 8px;
-		outline: 0;
 		padding: 0;
 
 		&:hover,
@@ -1072,7 +1051,6 @@
 			color: inherit;
 			background: transparent;
 			border-color: var(--oa-main-color);
-			outline: none;
 		}
 	}
 
@@ -1085,7 +1063,6 @@
 		display: block;
 		font-weight: 400;
 		line-height: 18px;
-		outline: 0;
 		padding: 5px;
 		text-align: left;
 		text-transform: none;
@@ -1107,7 +1084,7 @@
 		line-height: 30px;
 		border-radius: 4px;
 		text-align: center;
-		border: solid 1px rgb(222, 231, 235);
+		border: solid 1px var(--oa-gray-500);
 		margin-right: 10px;
 		color: rgb(108, 118, 122);
 	}
@@ -1115,7 +1092,6 @@
 	.rdrInputRangeInput:focus,
 	.rdrInputRangeInput:hover {
 		border-color: var(--oa-main-color);
-		outline: 0;
 		color: var(--oa-gray-900);
 	}
 
@@ -1136,7 +1112,7 @@
 	}
 
 	.rdrDayPassive .rdrDayNumber span {
-		color: var(--oa-gray-400);
+		color: var(--oa-gray-600);
 	}
 
 	.rdrDayPassive .rdrInRange,
@@ -1214,4 +1190,18 @@
 			}
 		}
 	}
+
+	/*********************************
+	* Keyboard focus
+	*********************************/
+	.oa-widget :focus-visible,
+	.oa-widget-summary:focus-visible,
+	.oa-button:focus-visible,
+	button.oa-event-favorite-badge:focus-visible,
+	.oa-filters-search-here-button:focus-visible {
+
+		@include mixins.focus-ring;
+	}
+
+	@include mixins.filters-focus;
 }

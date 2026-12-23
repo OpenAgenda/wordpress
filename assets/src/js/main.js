@@ -8,6 +8,17 @@ if (oaData) {
 	const submitButtons = document.querySelectorAll(
 		'.oa-submit-widget button[type=submit]'
 	);
+	const statusRegion = document.querySelector('[data-oa-status]');
+
+	const announce = (message = '') => {
+		if (statusRegion) {
+			statusRegion.textContent = message;
+		}
+	};
+
+	// The `disabled` attribute would drop the keyboard focus after submitting.
+	const setButtonDisabled = (button, disabled) =>
+		button.setAttribute('aria-disabled', disabled ? 'true' : 'false');
 
 	window.oa = {
 		res: oaData.res,
@@ -38,11 +49,9 @@ if (oaData) {
 		},
 		onPendingChange: (pending) => {
 			if (oa.manualSubmit && submitButtons.length > 0) {
-				submitButtons.forEach((button) => {
-					pending
-						? button.removeAttribute('disabled')
-						: button.setAttribute('disabled', true);
-				});
+				submitButtons.forEach((button) =>
+					setButtonDisabled(button, !pending)
+				);
 			}
 		},
 		onFilterChange: async (values, aggregations, filtersRef, _form) => {
@@ -50,6 +59,11 @@ if (oaData) {
 			oa.aggregations = aggregations;
 			oa.page = 1;
 			oaWrapper.insertAdjacentHTML('afterbegin', oaData.overlayHtml);
+			announce(
+				oaWrapper
+					.querySelector('.oa-update-overlay')
+					?.textContent.trim()
+			);
 			try {
 				if (oaData.isSingle && oaData.listUrl) {
 					if (values.context) delete values.context;
@@ -74,6 +88,8 @@ if (oaData) {
 			} catch (e) {
 				console.log('onFilterChange error: ', e);
 				oa.updateHTML(oaWrapper, oaData.errorNotice);
+			} finally {
+				announce();
 			}
 		},
 		setupObserver: () => {
@@ -100,9 +116,12 @@ if (oaData) {
 				);
 				if (submitButtons.length > 0) {
 					submitButtons.forEach((button) => {
-						button.setAttribute('disabled', true);
+						setButtonDisabled(button, true);
 						button.addEventListener('click', async (e) => {
 							e.preventDefault();
+							if (button.getAttribute('aria-disabled') === 'true') {
+								return;
+							}
 							_form.submit();
 						});
 					});
