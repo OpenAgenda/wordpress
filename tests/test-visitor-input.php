@@ -173,6 +173,57 @@ class VisitorInputTest extends WP_Ajax_UnitTestCase {
 	}
 
 	/**
+	 * Integrators can see all states on a draft agenda they can read.
+	 *
+	 * @dataProvider entry_points
+	 * @param string $entry Entry point.
+	 */
+	public function test_all_states_option_applies_to_drafts_for_editors( $entry ) {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		update_post_meta( $this->post_id, 'oa-calendar-display-all-states', 'yes' );
+		wp_update_post(
+			array(
+				'ID'          => $this->post_id,
+				'post_status' => 'draft',
+			)
+		);
+		$url = $this->request( $entry, array( 'city' => array( 'Nantes' ) ) );
+		$this->assertStringContainsString( 'state[0]=-1&state[1]=0&state[2]=1&state[3]=2', $url );
+	}
+
+	/**
+	 * On an agenda displaying all states, events can be filtered by state.
+	 *
+	 * @dataProvider entry_points
+	 * @param string $entry Entry point.
+	 */
+	public function test_state_filter_works_with_all_states_option( $entry ) {
+		update_post_meta( $this->post_id, 'oa-calendar-display-all-states', 'yes' );
+		$url = $this->request( $entry, array( 'state' => array( '0' ) ) );
+		$this->assertStringContainsString( 'state[0]=0', $url );
+		$this->assertStringNotContainsString( 'state[1]', $url );
+	}
+
+	/**
+	 * A state set in code still applies.
+	 *
+	 * @dataProvider entry_points
+	 * @param string $entry Entry point.
+	 */
+	public function test_state_set_with_hooks_still_applies( $entry ) {
+		$set_state = function ( $filters ) {
+			$filters['state'] = array( 0, 1 );
+			return $filters;
+		};
+		foreach ( array( 'openagenda_filters', 'openagenda_pre_filters' ) as $hook ) {
+			add_filter( $hook, $set_state );
+			$url = $this->request( $entry, array() );
+			remove_filter( $hook, $set_state );
+			$this->assertStringContainsString( 'state[0]=0&state[1]=1', $url, $hook );
+		}
+	}
+
+	/**
 	 * A state set by the site in the agenda pre-filters still applies.
 	 *
 	 * @dataProvider entry_points
