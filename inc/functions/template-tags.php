@@ -1267,11 +1267,10 @@ function openagenda_pagination( $args = array() ) {
 					<?php
 					if ( $link['url'] ) {
 						$classes = $link['active'] ? 'oa-page-link active' : 'oa-page-link';
-						$aria    = $link['active'] ? 'aria-current="page"' : '';
 						if ( $link['active'] ) {
-							printf( '<span class="%s" %s >%s</span>', esc_attr( $classes ), esc_attr( $aria ), esc_html( $link['label'] ) );
+							printf( '<span class="%s" aria-current="page">%s</span>', esc_attr( $classes ), esc_html( $link['label'] ) );
 						} else {
-							printf( '<a href="%s" class="%s" %s >%s</a>', esc_url( $link['url'] ), esc_attr( $classes ), esc_attr( $aria ), esc_html( $link['label'] ) );
+							printf( '<a href="%s" class="%s">%s</a>', esc_url( $link['url'] ), esc_attr( $classes ), esc_html( $link['label'] ) );
 						}
 					} else {
 						printf( '<span class="oa-dots">%s</span>', esc_html( $link['label'] ) );

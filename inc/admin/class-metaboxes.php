@@ -357,9 +357,8 @@ class Metaboxes implements Hookable {
 							<select id="<?php echo esc_attr( $name ); ?>" name="<?php echo esc_attr( $name ); ?>" class="components-select-control__input">
 								<?php
 								foreach ( $args['choices'] as $key => $choice ) :
-									$selected = selected( $field_value, $choice['value'], false );
 									?>
-									<option value="<?php echo esc_attr( $choice['value'] ); ?>" <?php echo esc_attr( $selected ); ?>>
+									<option value="<?php echo esc_attr( $choice['value'] ); ?>" <?php selected( $field_value, $choice['value'] ); ?>>
 										<?php echo esc_html( $choice['label'] ); ?>
 									</option>
 								<?php endforeach; ?>
@@ -374,8 +373,6 @@ class Metaboxes implements Hookable {
 				<?php
 				break;
 			default:
-				$min = isset( $args['min'] ) ? sprintf( 'min="%d"', (int) $args['min'] ) : '';
-				$max = isset( $args['max'] ) ? sprintf( 'max="%d"', (int) $args['max'] ) : '';
 				?>
 					<div class="components-base-control">
 						<div class="components-base-control__field">
@@ -386,8 +383,14 @@ class Metaboxes implements Hookable {
 								type="<?php echo esc_attr( $args['type'] ); ?>" 
 								class="components-text-control__input" 
 								value="<?php echo esc_attr( $field_value ); ?>"
-								<?php echo esc_attr( $min ); ?>
-								<?php echo esc_attr( $max ); ?>
+								<?php
+								if ( isset( $args['min'] ) ) {
+									printf( 'min="%d" ', (int) $args['min'] );
+								}
+								if ( isset( $args['max'] ) ) {
+									printf( 'max="%d" ', (int) $args['max'] );
+								}
+								?>
 							/>
 						</div>
 						<?php
