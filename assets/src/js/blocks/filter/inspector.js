@@ -27,7 +27,7 @@ export default function FilterInspector({ attributes, setAttributes }) {
 				{Object.keys(settingFields).map((key) => {
 					const field = settingFields[key];
 					const name = field.name || key;
-					const value = filterSettings[name] || field.default || '';
+					const value = filterSettings[name] ?? field.default ?? '';
 					return (
 						<Field
 							key={key}

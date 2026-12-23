@@ -288,11 +288,32 @@ class Blocks implements Hookable {
 		}
 
 		$settings           = ! empty( $attributes['filterSettings'] ) && is_array( $attributes['filterSettings'] ) ? $attributes['filterSettings'] : array();
+		$settings           = $this->add_default_filter_settings( $settings, $shortcode );
 		$atts               = \openagenda_get_shortcode_attributes( $settings );
 		$content            = do_shortcode( sprintf( '[%1$s %2$s]', $shortcode, $atts ), true );
 		$wrapper_attributes = get_block_wrapper_attributes( array( 'class' => sprintf( 'wp-block-openagenda-filter-%s', sanitize_title( $attributes['filter'] ) ) ) );
 		$html               = sprintf( '<div %s>%s</div>', $wrapper_attributes, $content );
 		return apply_filters( 'openagenda_render_filter_block', $html, $attributes, $content, $block );
+	}
+
+	/**
+	 * Completes the block settings with the defaults displayed in the editor, which may differ from those of the shortcode.
+	 *
+	 * @param array<string, mixed> $settings  Settings saved in the block.
+	 * @param string               $shortcode Name of the filter shortcode.
+	 * @return array<string, mixed>
+	 */
+	private function add_default_filter_settings( $settings, $shortcode ) {
+		$filters = $this->get_filter_settings();
+		foreach ( $filters[ $shortcode ]['settings'] ?? array() as $key => $field ) {
+			$name = $field['name'] ?? $key;
+			// A cleared number is not a number of options to display.
+			$is_missing = ! isset( $settings[ $name ] ) || ( '' === $settings[ $name ] && 'number' === ( $field['type'] ?? '' ) );
+			if ( $is_missing && isset( $field['default'] ) ) {
+				$settings[ $name ] = $field['default'];
+			}
+		}
+		return $settings;
 	}
 
 	/**

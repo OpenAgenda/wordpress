@@ -368,7 +368,7 @@ class Shortcodes implements Hookable {
 			'dateFormatStyle' => 'php',
 		);
 
-		$ranges_filter = (bool) $atts['display_ranges'] ? $this->openagenda_filter_ranges(
+		$ranges_filter = ! in_array( $atts['display_ranges'], array( 'false', '0', '', 'off', 0, false ), true ) ? $this->openagenda_filter_ranges(
 			array(
 				'static_ranges' => $atts['ranges'],
 				'id'            => 'calendar-defined-ranges',
@@ -480,7 +480,7 @@ class Shortcodes implements Hookable {
 			'name'            => 'geo',
 			'tileUrl'         => $atts['map_tiles_link'],
 			'tileAttribution' => $atts['map_attribution'],
-			'searchWithMap'   => (bool) $atts['map_auto'],
+			'searchWithMap'   => ! in_array( $atts['map_auto'], array( 'false', '0', '', 'off', 0, false ), true ),
 			'searchMessage'   => $atts['map_auto_message'],
 		);
 
@@ -634,13 +634,13 @@ class Shortcodes implements Hookable {
 			'display_on_single' => true,
 			'placeholder'       => '',
 		);
-		$atts     = shortcode_atts( $defaults, $atts, 'openagenda_filter_search' );
+		$atts     = shortcode_atts( $defaults, $this->restore_attribute_case( $atts, 'manualSearch' ), 'openagenda_filter_search' );
 
 		$params = array(
 			'type'         => 'search',
 			'name'         => 'search',
 			'placeholder'  => $atts['placeholder'],
-			'manualSearch' => (bool) $atts['manualSearch'],
+			'manualSearch' => ! in_array( $atts['manualSearch'], array( 'false', '0', '', 'off', 0, false ), true ),
 		);
 
 		$filter = sprintf(
@@ -688,7 +688,7 @@ class Shortcodes implements Hookable {
 			'options'           => 'score,lastTimingWithFeatured.asc,timingsWithFeatured.asc',
 			'defaultValue'      => $sort ?? 'lastTimingWithFeatured.asc',
 		);
-		$atts     = shortcode_atts( $defaults, $atts, 'openagenda_filter_sort' );
+		$atts     = shortcode_atts( $defaults, $this->restore_attribute_case( $atts, 'defaultValue' ), 'openagenda_filter_sort' );
 
 		$params = array(
 			'type'         => 'sort',
@@ -748,7 +748,7 @@ class Shortcodes implements Hookable {
 			'display_on_single' => true,
 			'button_label'      => __( 'Refresh events', 'openagenda' ),
 		);
-		$atts     = shortcode_atts( $defaults, $atts, 'openagenda_filter_sort' );
+		$atts     = shortcode_atts( $defaults, $atts, 'openagenda_filter_submit' );
 
 		if ( $manual_submit ) {
 			$filter = sprintf( '<div class="oa-widget oa-submit-widget"><button type="submit" class="oa-button">%s</button></div>', esc_html( $atts['button_label'] ) );
@@ -762,6 +762,22 @@ class Shortcodes implements Hookable {
 		}
 
 		return apply_filters( 'openagenda_filter_submit', $filter, $uid, $atts );
+	}
+
+	/**
+	 * Restores the case of a documented attribute, as WordPress converts attribute names to lowercase.
+	 *
+	 * @param  array<string,string>|string $atts Attributes passed to the shortcode.
+	 * @param  string                      $name Documented attribute name.
+	 * @return array<string,string>
+	 */
+	private function restore_attribute_case( $atts, $name ) {
+		$atts      = (array) $atts;
+		$lowercase = strtolower( $name );
+		if ( isset( $atts[ $lowercase ] ) && ! isset( $atts[ $name ] ) ) {
+			$atts[ $name ] = $atts[ $lowercase ];
+		}
+		return $atts;
 	}
 
 	/**

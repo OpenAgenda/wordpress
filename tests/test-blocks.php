@@ -149,4 +149,114 @@ class BlocksTest extends WP_UnitTestCase {
 		$this->go_to( get_permalink( $this->post_id ) );
 		$this->assertStringContainsString( 'oa-event-title', do_shortcode( '[openagenda]' ) );
 	}
+
+	/**
+	 * Returns the parameters of the first filter found in the HTML.
+	 *
+	 * @param string $html      HTML to search.
+	 * @param string $attribute Attribute holding the parameters.
+	 * @return array<string, mixed>
+	 */
+	private function get_params( $html, $attribute = 'data-oa-filter-params' ) {
+		$processor = new WP_HTML_Tag_Processor( $html );
+		while ( $processor->next_tag() ) {
+			if ( null !== $processor->get_attribute( $attribute ) ) {
+				return json_decode( $processor->get_attribute( $attribute ), true );
+			}
+		}
+		return array();
+	}
+
+	/**
+	 * Blocks display what their settings panel shows, even when nothing was saved.
+	 */
+	public function test_filter_blocks_use_the_defaults_of_the_panel() {
+		$this->go_to( get_permalink( $this->post_id ) );
+		$calendar = '<!-- wp:openagenda/filter {"filter":"calendar","shortcode":"openagenda_filter_calendar"%s} /-->';
+		$map      = '<!-- wp:openagenda/filter {"filter":"map","shortcode":"openagenda_filter_map"%s} /-->';
+		$this->assertSame( 'simpleDateRange', $this->get_params( do_blocks( sprintf( $calendar, '' ) ) )['type'] );
+		$this->assertSame( 'dateRange', $this->get_params( do_blocks( sprintf( $calendar, ',"filterSettings":{"type":"dateRange"}' ) ) )['type'] );
+		$this->assertFalse( $this->get_params( do_blocks( sprintf( $map, '' ) ) )['searchWithMap'] );
+		$this->assertTrue( $this->get_params( do_blocks( sprintf( $map, ',"filterSettings":{"map_auto":true}' ) ) )['searchWithMap'] );
+
+		$choice = '<!-- wp:openagenda/filter {"filter":"choice","shortcode":"openagenda_filter_choice","filterSettings":{"field":"city","page_size":""}} /-->';
+		$this->assertSame( 10, $this->get_params( do_blocks( $choice ) )['pageSize'] );
+	}
+
+	/**
+	 * Shortcodes keep their own defaults, for existing sites.
+	 */
+	public function test_shortcode_defaults_are_unchanged() {
+		$this->go_to( get_permalink( $this->post_id ) );
+		$this->assertSame( 'dateRange', $this->get_params( do_shortcode( '[openagenda_filter_calendar]' ) )['type'] );
+		$this->assertTrue( $this->get_params( do_shortcode( '[openagenda_filter_map]' ) )['searchWithMap'] );
+		$this->assertFalse( $this->get_params( do_shortcode( '[openagenda_filter_map map_auto="false"]' ) )['searchWithMap'] );
+		$this->assertStringNotContainsString( 'oa-ranges-widget', do_shortcode( '[openagenda_filter_calendar display_ranges="false"]' ) );
+	}
+
+	/**
+	 * WordPress converts attribute names to lowercase.
+	 */
+	public function test_documented_camel_case_attributes() {
+		$this->go_to( get_permalink( $this->post_id ) );
+		$this->assertTrue( $this->get_params( do_shortcode( '[openagenda_filter_search manualSearch="true"]' ) )['manualSearch'] );
+		$this->assertFalse( $this->get_params( do_shortcode( '[openagenda_filter_search manualSearch="false"]' ) )['manualSearch'] );
+		$this->assertFalse( $this->get_params( do_shortcode( '[openagenda_filter_search]' ) )['manualSearch'] );
+		$this->assertSame( 'score', $this->get_params( do_shortcode( '[openagenda_filter_sort defaultValue="score"]' ), 'data-oa-widget-params' )['defaultValue'] );
+		$this->assertSame( 'lastTimingWithFeatured.asc', $this->get_params( do_shortcode( '[openagenda_filter_sort]' ), 'data-oa-widget-params' )['defaultValue'] );
+	}
+
+	/**
+	 * The filter widget form shows the saved setting.
+	 */
+	public function test_filter_widget_form_shows_display_on_single() {
+		$widget = new \OpenAgenda\Filter_Widget( array( 'available_filters' => array() ) );
+		foreach ( array(
+			'checked'   => array(),
+			'unchecked' => array( 'display_on_single' => false ),
+		) as $expected => $instance ) {
+			ob_start();
+			$widget->form( $instance );
+			$processor = new WP_HTML_Tag_Processor( ob_get_clean() );
+			while ( $processor->next_tag( 'input' ) ) {
+				if ( false !== strpos( (string) $processor->get_attribute( 'name' ), '[display_on_single]' ) ) {
+					break;
+				}
+			}
+			$this->assertSame( 'checked' === $expected, null !== $processor->get_attribute( 'checked' ) );
+		}
+	}
+
+	/**
+	 * Template tags accept the documented `false` UID, and UIDs as strings.
+	 */
+	public function test_template_tags_uid() {
+		$this->go_to( get_permalink( $this->post_id ) );
+		$GLOBALS['openagenda']->the_event();
+		$current = openagenda_get_event();
+		$other   = $GLOBALS['openagenda']->get_events()[1];
+		$this->assertNotSame( $current['uid'], $other['uid'] );
+		$this->assertSame( $current['uid'], openagenda_get_event( false )['uid'] );
+		$this->assertSame( $other['uid'], openagenda_get_event( $other['uid'] )['uid'] );
+		$this->assertSame( $other['uid'], openagenda_get_event( (string) $other['uid'] )['uid'] );
+		$this->assertStringContainsString( (string) $current['uid'], openagenda_favorite_badge( false, false ) );
+	}
+
+	/**
+	 * Only short messages are announced to screen readers.
+	 */
+	public function test_events_list_is_not_a_live_region() {
+		$this->go_to( get_permalink( $this->post_id ) );
+		$processor = new WP_HTML_Tag_Processor( do_shortcode( '[openagenda]' ) );
+		while ( $processor->next_tag() ) {
+			if ( 'oa-wrapper' === $processor->get_attribute( 'data-container-id' ) ) {
+				$this->assertNull( $processor->get_attribute( 'role' ) );
+			}
+			if ( null !== $processor->get_attribute( 'data-oa-status' ) ) {
+				$this->assertSame( 'status', $processor->get_attribute( 'role' ) );
+				return;
+			}
+		}
+		$this->fail( 'Status region not found.' );
+	}
 }

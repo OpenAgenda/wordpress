@@ -89,7 +89,7 @@ class Filter_Widget extends OpenAgenda_Widget {
 		$title             = ! empty( $instance['title'] ) ? $instance['title'] : '';
 		$filter            = ! empty( $instance['filter'] ) ? $instance['filter'] : '';
 		$dropdown          = ! empty( $instance['dropdown'] ) ? $instance['dropdown'] : '';
-		$display_on_single = ! empty( $instance['display_on_single'] ) ? $instance['display_on_single'] : true;
+		$display_on_single = isset( $instance['display_on_single'] ) ? (bool) $instance['display_on_single'] : true;
 		$available_filters = $this->get_available_filters();
 		?>
 			<p>

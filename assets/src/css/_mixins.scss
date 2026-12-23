@@ -75,4 +75,9 @@
 		box-shadow: none;
 		outline: none;
 	}
+
+	// The opacity of inactive buttons also applies to their ring.
+	.oa-button[aria-disabled="true"]:focus-visible {
+		opacity: 0.75;
+	}
 }
