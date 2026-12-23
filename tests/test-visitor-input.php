@@ -309,4 +309,63 @@ class VisitorInputTest extends WP_Ajax_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$this->assertNotSame( '', $this->request( 'ajax', array() ) );
 	}
+
+	/**
+	 * The page of an event is only displayed when the agenda displays its state.
+	 *
+	 * @dataProvider single_event_states
+	 * @param int    $state      State of the event.
+	 * @param string $all_states Whether the agenda displays all states.
+	 * @param string $query      Query string sent by the visitor.
+	 * @param int    $expected   Number of events displayed.
+	 */
+	public function test_single_event_state( $state, $all_states, $query, $expected ) {
+		update_post_meta( $this->post_id, 'oa-calendar-display-all-states', $all_states );
+		$respond = function () use ( $state ) {
+			return array(
+				'headers'  => array(),
+				'body'     => wp_json_encode(
+					array(
+						'event' => array(
+							'uid'   => 1,
+							'slug'  => 'sample-event',
+							'state' => $state,
+							'title' => array( 'fr' => 'Sample' ),
+						),
+					)
+				),
+				'response' => array(
+					'code'    => 200,
+					'message' => 'OK',
+				),
+				'cookies'  => array(),
+				'filename' => null,
+			);
+		};
+		remove_filter( 'pre_http_request', array( $this, 'capture_request' ), 10 );
+		add_filter( 'pre_http_request', $respond, 20 );
+		$this->go_to( add_query_arg( 'slug', 'sample-event', get_permalink( $this->post_id ) ) . $query );
+		remove_filter( 'pre_http_request', $respond, 20 );
+		$this->assertTrue( $GLOBALS['openagenda']->is_single() );
+		$this->assertCount( $expected, $GLOBALS['openagenda']->get_events() );
+		$this->assertSame( 0 === $expected, array() === $GLOBALS['openagenda']->get_json() );
+	}
+
+	/**
+	 * Event state, agenda setting, visitor query and number of events displayed.
+	 *
+	 * @return array<string, array{0: int, 1: string, 2: string, 3: int}>
+	 */
+	public function single_event_states() {
+		return array(
+			'published'                     => array( 2, 'no', '', 1 ),
+			'refused'                       => array( -1, 'no', '', 0 ),
+			'to review'                     => array( 0, 'no', '', 0 ),
+			'ready to publish'              => array( 1, 'no', '', 0 ),
+			'refused, asked by the visitor' => array( -1, 'no', '&state[]=-1', 0 ),
+			'refused, all states'           => array( -1, 'yes', '', 1 ),
+			'to review, all states'         => array( 0, 'yes', '', 1 ),
+			'published, all states'         => array( 2, 'yes', '', 1 ),
+		);
+	}
 }

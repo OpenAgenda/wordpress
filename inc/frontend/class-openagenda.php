@@ -235,8 +235,12 @@ class OpenAgenda {
 		$this->json         = $this->parse_response();
 
 		if ( $this->is_single() ) {
+			// The JSON is also sent to the browser in AJAX responses.
+			if ( ! empty( $this->json['event'] ) && ! $this->has_allowed_state( $this->json['event'] ) ) {
+				$this->json = array();
+			}
 			$this->events = ! empty( $this->json['event'] ) ? array( $this->json['event'] ) : array();
-			$this->total  = ! empty( $this->json['event'] ) ? 1 : 0;
+			$this->total  = count( $this->events );
 		} else {
 			$this->events = ! empty( $this->json['events'] ) && is_array( $this->json['events'] ) ? $this->json['events'] : array();
 			$this->total  = ! empty( $this->json['total'] ) ? (int) $this->json['total'] : 0;
@@ -249,6 +253,21 @@ class OpenAgenda {
 
 		$this->set_context();
 		$this->maybe_cache();
+	}
+
+
+	/**
+	 * Tells whether a single event can be displayed.
+	 *
+	 * The API returns single events whatever their state when the key gives access to unpublished events.
+	 *
+	 * @param  array<string, mixed> $event Event returned by the API.
+	 * @return bool  True for published events, and for the states requested by the site.
+	 */
+	private function has_allowed_state( $event ) {
+		$filters = $this->get_filters();
+		$states  = isset( $filters['state'] ) ? array_map( 'intval', (array) $filters['state'] ) : array( 2 );
+		return ! isset( $event['state'] ) || in_array( (int) $event['state'], $states, true );
 	}
 
 
