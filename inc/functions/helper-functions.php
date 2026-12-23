@@ -42,6 +42,17 @@ function openagenda_get_template( $slug ) {
 
 
 /**
+ * Returns the main color used when none was chosen in the Customizer.
+ * Legacy templates keep their original color.
+ *
+ * @return  string  Hexadecimal color.
+ */
+function openagenda_get_default_main_color() {
+	return openagenda_use_legacy_templates() ? '#41acdd' : '#1d77ce';
+}
+
+
+/**
  * Returns whether legacy templates should be used.
  *
  * @return  bool  $use_legacy_templates  Option value.
@@ -366,7 +377,14 @@ function openagenda_get_shortcode_attributes( $attributes, $id = '' ) {
 				if ( is_array( $value ) ) {
 					$value = join( ',', $value );
 				}
-				return sprintf( '%s="%s"', $key, 'filters' !== $key ? sanitize_text_field( $value ) : $value );
+				if ( 'filters' !== $key ) {
+					// Brackets would end the shortcode, and quotes the attribute.
+					$value = str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), sanitize_text_field( $value ) );
+					if ( false !== strpos( $value, '"' ) ) {
+						return sprintf( "%s='%s'", $key, str_replace( "'", '&#039;', $value ) );
+					}
+				}
+				return sprintf( '%s="%s"', $key, $value );
 			},
 			array_keys( $attributes ),
 			array_values( $attributes )
@@ -693,6 +711,36 @@ function openagenda_get_pre_filters( $post_id = 0, $filters = array() ) {
 	}
 
 	return apply_filters( 'openagenda_pre_filters', $prefilters, $post_id );
+}
+
+
+/**
+ * Tells whether the current visitor can see an agenda.
+ *
+ * @param   int $post_id Agenda ID.
+ * @return  bool
+ */
+function openagenda_is_agenda_readable( $post_id ) {
+	return 'publish' === get_post_status( $post_id ) || current_user_can( 'read_post', $post_id );
+}
+
+
+/**
+ * Removes the event state from the filters sent by a visitor.
+ *
+ * API keys with moderation rights and agenda keys give access to unpublished events,
+ * so only the site can choose the states to display. Visitors can only filter by state
+ * on agendas displaying all states.
+ *
+ * @param   array<string, mixed> $filters Filters sent by the visitor.
+ * @param   int                  $post_id Agenda ID.
+ * @return  array<string, mixed> Filters without the state, unless the agenda displays all states.
+ */
+function openagenda_sanitize_visitor_filters( $filters, $post_id = 0 ) {
+	if ( 0 === (int) $post_id || 'yes' !== get_post_meta( $post_id, 'oa-calendar-display-all-states', true ) ) {
+		unset( $filters['state'] );
+	}
+	return $filters;
 }
 
 

@@ -89,7 +89,7 @@ class Filter_Widget extends OpenAgenda_Widget {
 		$title             = ! empty( $instance['title'] ) ? $instance['title'] : '';
 		$filter            = ! empty( $instance['filter'] ) ? $instance['filter'] : '';
 		$dropdown          = ! empty( $instance['dropdown'] ) ? $instance['dropdown'] : '';
-		$display_on_single = ! empty( $instance['display_on_single'] ) ? $instance['display_on_single'] : true;
+		$display_on_single = isset( $instance['display_on_single'] ) ? (bool) $instance['display_on_single'] : true;
 		$available_filters = $this->get_available_filters();
 		?>
 			<p>
@@ -158,7 +158,6 @@ class Filter_Widget extends OpenAgenda_Widget {
 				$additional_settings = array(
 					'map_tiles_link' => ! empty( $new_instance['map_tiles_link'] ) ? sanitize_text_field( $new_instance['map_tiles_link'] ) : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
 					'map_zoom'       => ! empty( $new_instance['map_zoom'] ) ? (int) $new_instance['map_zoom'] : 12,
-					'map_auto'       => isset( $new_instance['map_auto'] ) ? (bool) $new_instance['map_auto'] : false,
 					'map_longitude'  => ! empty( $new_instance['map_longitude'] ) ? (float) $new_instance['map_longitude'] : '',
 					'map_latitude'   => ! empty( $new_instance['map_latitude'] ) ? (float) $new_instance['map_latitude'] : '',
 				);

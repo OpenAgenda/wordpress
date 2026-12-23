@@ -2,6 +2,7 @@
 	"require": {
 		"php": "^7.4.1 || ^8.0",
 		"erusev/parsedown": "^1.8",
+		"guzzlehttp/guzzle": "^7.10",
 		"openagenda/sdk-php": "dev-master"
 	},
 	"repositories": [
@@ -11,6 +12,9 @@
 		}
 	],
 	"config": {
+		"platform": {
+			"php": "7.4.1"
+		},
 		"allow-plugins": {
 			"dealerdirect/phpcodesniffer-composer-installer": true
 		}

@@ -14,7 +14,8 @@ $additional_attributes = 'oa' === $atts['links'] ? 'target="_blank" rel="noopene
 ?>
 <div class="oa-preview-event oa-preview-card">
 	<div class="oa-card">
-		<a class="oa-card-image-link" href="<?php echo $permalink; ?>" <?php echo $additional_attributes; ?>>
+		<?php // Same link as the title below: hidden from keyboard and screen reader users. ?>
+		<a class="oa-card-image-link" tabindex="-1" aria-hidden="true" href="<?php echo $permalink; ?>" <?php echo $additional_attributes; ?>>
 			<?php openagenda_event_image(); ?>
 		</a>
 		<div class="oa-card-body">

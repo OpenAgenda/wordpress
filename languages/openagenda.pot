@@ -3,15 +3,15 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: OpenAgenda 3.1.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/openagenda\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/app\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-04T09:09:16+00:00\n"
+"POT-Creation-Date: 2026-12-23T18:07:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.11.0\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: openagenda\n"
 
 #. Plugin Name of the plugin
@@ -40,7 +40,7 @@ msgid "OpenAgenda Settings"
 msgstr ""
 
 #: inc/admin/class-admin-pages.php:71
-#: openagenda.php:238
+#: openagenda.php:241
 #: assets/blocks/preview/index.js:1
 msgid "Settings"
 msgstr ""
@@ -75,6 +75,10 @@ msgid "No post ID was provided."
 msgstr ""
 
 #: inc/admin/class-ajax-handler.php:47
+msgid "This agenda is not available."
+msgstr ""
+
+#: inc/admin/class-ajax-handler.php:52
 msgid "The post ID provided does not refer to an agenda."
 msgstr ""
 
@@ -111,22 +115,22 @@ msgid "Events per page"
 msgstr ""
 
 #: inc/admin/class-metaboxes.php:90
-#: inc/class-main.php:249
+#: inc/class-main.php:246
 msgid "Display setting"
 msgstr ""
 
 #: inc/admin/class-metaboxes.php:94
-#: inc/class-main.php:254
+#: inc/class-main.php:251
 msgid "Display as list"
 msgstr ""
 
 #: inc/admin/class-metaboxes.php:98
-#: inc/class-main.php:258
+#: inc/class-main.php:255
 msgid "Display as grid"
 msgstr ""
 
 #: inc/admin/class-metaboxes.php:106
-#: inc/class-main.php:266
+#: inc/class-main.php:263
 msgid "Default event sort"
 msgstr ""
 
@@ -135,37 +139,37 @@ msgid "Learn more about sort"
 msgstr ""
 
 #: inc/admin/class-metaboxes.php:115
-#: inc/class-main.php:270
+#: inc/class-main.php:267
 msgid "Featured first, followed by ascending last occurrence (default)"
 msgstr ""
 
 #: inc/admin/class-metaboxes.php:119
-#: inc/class-main.php:271
-#: inc/class-main.php:457
+#: inc/class-main.php:268
+#: inc/class-main.php:448
 msgid "Featured first, followed by ascending upcoming occurrence"
 msgstr ""
 
 #: inc/admin/class-metaboxes.php:123
-#: inc/class-main.php:272
-#: inc/class-main.php:458
+#: inc/class-main.php:269
+#: inc/class-main.php:449
 msgid "Ascending last occurrence"
 msgstr ""
 
 #: inc/admin/class-metaboxes.php:127
-#: inc/class-main.php:273
-#: inc/class-main.php:459
+#: inc/class-main.php:270
+#: inc/class-main.php:450
 msgid "Ascending upcoming occurrence"
 msgstr ""
 
 #: inc/admin/class-metaboxes.php:131
-#: inc/class-main.php:274
-#: inc/class-main.php:460
+#: inc/class-main.php:271
+#: inc/class-main.php:451
 msgid "Descending update date"
 msgstr ""
 
 #: inc/admin/class-metaboxes.php:135
-#: inc/class-main.php:275
-#: inc/class-main.php:461
+#: inc/class-main.php:272
+#: inc/class-main.php:452
 msgid "Ascending update date"
 msgstr ""
 
@@ -198,7 +202,7 @@ msgid "Activate infinite scroll functionnality to dynamically load more events."
 msgstr ""
 
 #: inc/admin/class-metaboxes.php:180
-#: inc/class-main.php:281
+#: inc/class-main.php:278
 msgid "Default filters (advanced)"
 msgstr ""
 
@@ -221,6 +225,7 @@ msgstr ""
 
 #. translators: %s: settings page url
 #: inc/admin/class-metaboxes.php:236
+#, php-format
 msgid "Please provide your account API key in <a href=\"%s\">the plugin settings</a>."
 msgstr ""
 
@@ -228,17 +233,18 @@ msgstr ""
 msgid "New field"
 msgstr ""
 
-#: inc/admin/class-metaboxes.php:405
+#: inc/admin/class-metaboxes.php:408
 #: inc/admin/class-settings.php:406
 msgid "Show password"
 msgstr ""
 
-#: inc/admin/class-metaboxes.php:513
+#: inc/admin/class-metaboxes.php:516
 msgid "Agenda could not be found. Please double check your agenda UID."
 msgstr ""
 
 #. translators: %s: settings page url
-#: inc/admin/class-metaboxes.php:517
+#: inc/admin/class-metaboxes.php:520
+#, php-format
 msgid "The request could not be authenticated. Please double check API key in <a href=\"%s\">your general settings.</a>"
 msgstr ""
 
@@ -256,6 +262,7 @@ msgstr ""
 
 #. translators: %1$s: Openagenda settings page url, %2$s Documentation url
 #: inc/admin/class-settings.php:133
+#, php-format
 msgid "Your API key can be found in your <a href=\"%1$s\" target=\"_blank\" rel=\"external noopener noreferrer\">OpenAgenda account</a>. Check out the <a href=\"%2$s\" target=\"_blank\" rel=\"external noopener noreferrer\">documentation</a>."
 msgstr ""
 
@@ -357,6 +364,7 @@ msgstr ""
 
 #. translators: %s : home url
 #: inc/admin/class-settings.php:293
+#, php-format
 msgid "You can modify the URL prefix for the agendas. For example, the default prefix is <code>agenda</code>, so URLs will look like <code>%s/agenda/agenda-name</code>. <br>Please be careful with this setting and <strong> make sure to setup <code>.htaccess</code> redirect should you change permalinks setting on a production site.</strong>"
 msgstr ""
 
@@ -369,7 +377,7 @@ msgid "Default map tiles attribution link"
 msgstr ""
 
 #: inc/admin/class-settings.php:321
-#: inc/frontend/class-shortcodes.php:454
+#: inc/frontend/class-shortcodes.php:461
 #: inc/functions/template-tags.php:792
 msgid "OpenStreetMap contributors"
 msgstr ""
@@ -380,6 +388,7 @@ msgstr ""
 
 #. translators: %s: openagenda site url
 #: inc/admin/class-settings.php:337
+#, php-format
 msgid "Your API key can be found in your <a href=\"%s\">CloudImage account</a>."
 msgstr ""
 
@@ -398,234 +407,230 @@ msgstr ""
 msgid "Openagenda"
 msgstr ""
 
-#: inc/class-main.php:242
+#: inc/class-main.php:239
 msgid "Number of events to display&nbsp;:"
 msgstr ""
 
-#: inc/class-main.php:285
+#: inc/class-main.php:282
 msgid "Use a query string representing a filtered query. Only events corresponding to these filters will be displayed."
 msgstr ""
 
-#: inc/class-main.php:290
+#: inc/class-main.php:287
 msgid "Use external links"
 msgstr ""
 
-#: inc/class-main.php:293
+#: inc/class-main.php:290
 msgid "Check to make event permalinks point to event pages on https://openagenda.com instead of local pages."
 msgstr ""
 
-#: inc/class-main.php:298
-#: inc/frontend/class-shortcodes.php:152
+#: inc/class-main.php:295
+#: inc/frontend/class-shortcodes.php:159
 msgctxt "Filter name"
 msgid "Active filters"
 msgstr ""
 
-#: inc/class-main.php:303
-#: inc/frontend/class-shortcodes.php:245
+#: inc/class-main.php:300
+#: inc/frontend/class-shortcodes.php:252
 msgctxt "Filter name"
 msgid "Choice"
 msgstr ""
 
-#: inc/class-main.php:308
+#: inc/class-main.php:305
 msgid "Choose field: "
 msgstr ""
 
-#: inc/class-main.php:311
+#: inc/class-main.php:308
 msgid "Choose a field to display"
 msgstr ""
 
-#: inc/class-main.php:313
-#: inc/frontend/class-shortcodes.php:277
-#: inc/frontend/class-shortcodes.php:287
+#: inc/class-main.php:310
+#: inc/frontend/class-shortcodes.php:284
+#: inc/frontend/class-shortcodes.php:294
 msgid "Favorites"
 msgstr ""
 
-#: inc/class-main.php:314
+#: inc/class-main.php:311
 msgid "Cities"
 msgstr ""
 
-#: inc/class-main.php:315
+#: inc/class-main.php:312
 msgid "Districts"
 msgstr ""
 
-#: inc/class-main.php:316
+#: inc/class-main.php:313
 msgid "Keywords"
 msgstr ""
 
-#: inc/class-main.php:317
+#: inc/class-main.php:314
 msgid "Admin Level 3"
 msgstr ""
 
-#: inc/class-main.php:318
+#: inc/class-main.php:315
 msgid "Departments"
 msgstr ""
 
-#: inc/class-main.php:319
+#: inc/class-main.php:316
 msgid "Regions"
 msgstr ""
 
-#: inc/class-main.php:320
+#: inc/class-main.php:317
 msgid "Attendance Mode"
 msgstr ""
 
-#: inc/class-main.php:321
+#: inc/class-main.php:318
 msgid "Additional field"
 msgstr ""
 
-#: inc/class-main.php:326
+#: inc/class-main.php:323
 msgid "Additional field name: "
 msgstr ""
 
-#: inc/class-main.php:330
+#: inc/class-main.php:327
 msgid "You can find the list of available additional fields in the Forms section of your agenda settings on openagenda.com (ex: https://openagenda.com/[your-agenda]/admin/schema )"
 msgstr ""
 
-#: inc/class-main.php:336
+#: inc/class-main.php:333
 msgid "Number of options to display at once: "
 msgstr ""
 
-#: inc/class-main.php:342
+#: inc/class-main.php:339
 msgid "Sort options by "
 msgstr ""
 
-#: inc/class-main.php:345
+#: inc/class-main.php:342
 msgid "Decreasing count"
 msgstr ""
 
-#: inc/class-main.php:347
+#: inc/class-main.php:344
 msgid "Alphabetical order"
 msgstr ""
 
-#: inc/class-main.php:353
+#: inc/class-main.php:350
 msgctxt "Filter name"
 msgid "Calendar"
 msgstr ""
 
-#: inc/class-main.php:358
+#: inc/class-main.php:355
 msgid "Display defined ranges shortcuts ?"
 msgstr ""
 
-#: inc/class-main.php:364
+#: inc/class-main.php:361
 msgid "Type of filter"
 msgstr ""
 
-#: inc/class-main.php:368
+#: inc/class-main.php:365
 msgid "Calendar picker"
 msgstr ""
 
-#: inc/class-main.php:369
+#: inc/class-main.php:366
 msgid "Native date input fields"
 msgstr ""
 
-#: inc/class-main.php:373
-#: inc/class-main.php:375
-#: inc/class-main.php:393
-#: inc/class-main.php:395
+#: inc/class-main.php:370
+#: inc/class-main.php:372
+#: inc/class-main.php:390
+#: inc/class-main.php:392
 msgid "Ranges to display: "
+msgstr ""
+
+#: inc/class-main.php:376
+#: inc/class-main.php:396
+msgid "Today"
+msgstr ""
+
+#: inc/class-main.php:377
+#: inc/class-main.php:397
+msgid "Tomorrow"
+msgstr ""
+
+#: inc/class-main.php:378
+#: inc/class-main.php:398
+msgid "This week end"
 msgstr ""
 
 #: inc/class-main.php:379
 #: inc/class-main.php:399
-msgid "Today"
+msgid "This week"
 msgstr ""
 
 #: inc/class-main.php:380
 #: inc/class-main.php:400
-msgid "Tomorrow"
-msgstr ""
-
-#: inc/class-main.php:381
-#: inc/class-main.php:401
-msgid "This week end"
-msgstr ""
-
-#: inc/class-main.php:382
-#: inc/class-main.php:402
-msgid "This week"
-msgstr ""
-
-#: inc/class-main.php:383
-#: inc/class-main.php:403
 msgid "This month"
 msgstr ""
 
-#: inc/class-main.php:389
-#: inc/frontend/class-shortcodes.php:404
+#: inc/class-main.php:386
+#: inc/frontend/class-shortcodes.php:411
 msgctxt "Filter name"
 msgid "Defined Ranges"
 msgstr ""
 
-#: inc/class-main.php:409
-#: inc/frontend/class-shortcodes.php:458
+#: inc/class-main.php:406
+#: inc/frontend/class-shortcodes.php:465
 msgctxt "Filter name"
 msgid "Map"
 msgstr ""
 
-#: inc/class-main.php:414
+#: inc/class-main.php:411
 msgid "Map tiles link:"
 msgstr ""
 
-#: inc/class-main.php:417
+#: inc/class-main.php:414
 msgid "The default map tile link can be found in your Integrations settings."
 msgstr ""
 
-#: inc/class-main.php:421
-msgid "Automatically update map on scroll ?"
-msgstr ""
-
-#: inc/class-main.php:428
-#: inc/frontend/class-shortcodes.php:580
+#: inc/class-main.php:419
+#: inc/frontend/class-shortcodes.php:587
 msgctxt "Filter name"
 msgid "Upcoming"
 msgstr ""
 
-#: inc/class-main.php:433
-#: inc/frontend/class-shortcodes.php:624
+#: inc/class-main.php:424
+#: inc/frontend/class-shortcodes.php:631
 msgctxt "Filter name"
 msgid "Search"
 msgstr ""
 
-#: inc/class-main.php:438
+#: inc/class-main.php:429
 msgid "Placeholder:"
 msgstr ""
 
-#: inc/class-main.php:445
-#: inc/frontend/class-shortcodes.php:678
+#: inc/class-main.php:436
+#: inc/frontend/class-shortcodes.php:685
 msgctxt "Filter name"
 msgid "Sort"
 msgstr ""
 
-#: inc/class-main.php:449
-#: inc/class-main.php:451
+#: inc/class-main.php:440
+#: inc/class-main.php:442
 msgid "Sort options to display: "
 msgstr ""
 
-#: inc/class-main.php:455
+#: inc/class-main.php:446
 msgid "Score"
 msgstr ""
 
-#: inc/class-main.php:456
+#: inc/class-main.php:447
 msgid "Featured first, followed by ascending last occurrence"
 msgstr ""
 
-#: inc/class-main.php:467
+#: inc/class-main.php:458
 msgctxt "Filter name"
 msgid "Filter submit"
 msgstr ""
 
-#: inc/class-main.php:472
+#: inc/class-main.php:463
 msgid "Button label"
 msgstr ""
 
-#: inc/class-main.php:474
-#: inc/frontend/class-shortcodes.php:742
+#: inc/class-main.php:465
+#: inc/frontend/class-shortcodes.php:749
 msgid "Refresh events"
 msgstr ""
 
 #: inc/frontend/class-content-manager.php:168
 #: inc/frontend/class-content-manager.php:227
-#: openagenda.php:206
-#: openagenda.php:214
+#: openagenda.php:209
+#: openagenda.php:217
 #: assets/blocks/filter/index.js:1
 msgid "calendar"
 msgstr ""
@@ -725,19 +730,19 @@ msgstr ""
 msgid "Please provide an agenda UID in this agenda's settings box first. You can leave your content empty, as the event list is automatically inserted after your content."
 msgstr ""
 
-#: inc/frontend/class-openagenda.php:488
+#: inc/frontend/class-openagenda.php:496
 msgid "XLSX"
 msgstr ""
 
-#: inc/frontend/class-openagenda.php:489
+#: inc/frontend/class-openagenda.php:497
 msgid "JSON"
 msgstr ""
 
-#: inc/frontend/class-openagenda.php:490
+#: inc/frontend/class-openagenda.php:498
 msgid "RSS"
 msgstr ""
 
-#: inc/frontend/class-openagenda.php:673
+#: inc/frontend/class-openagenda.php:685
 msgid "There was an error parsing the JSON."
 msgstr ""
 
@@ -745,94 +750,100 @@ msgstr ""
 msgid "Please provide a valid agenda UID to display in the agenda settings."
 msgstr ""
 
-#: inc/frontend/class-shortcodes.php:191
+#: inc/frontend/class-shortcodes.php:97
+msgid "This page is not an agenda page. Events may not display as expected."
+msgstr ""
+
+#: inc/frontend/class-shortcodes.php:198
 msgctxt "Filter name"
 msgid "Events total"
 msgstr ""
 
-#: inc/frontend/class-shortcodes.php:199
+#: inc/frontend/class-shortcodes.php:206
 msgctxt "Total filter message when no events found"
 msgid "No event found"
 msgstr ""
 
-#: inc/frontend/class-shortcodes.php:200
+#: inc/frontend/class-shortcodes.php:207
 msgctxt "Total filter message when 1 event found. Keep {total} placeholder."
 msgid "{total} event"
 msgstr ""
 
-#: inc/frontend/class-shortcodes.php:201
+#: inc/frontend/class-shortcodes.php:208
 msgctxt "Total filter message when multiple event found. Keep {total} placeholder."
 msgid "{total} events"
 msgstr ""
 
-#: inc/frontend/class-shortcodes.php:319
+#: inc/frontend/class-shortcodes.php:326
 msgctxt "Filter name"
 msgid "Keywords"
 msgstr ""
 
-#: inc/frontend/class-shortcodes.php:348
+#: inc/frontend/class-shortcodes.php:355
 msgctxt "Filter name"
 msgid "Date"
 msgstr ""
 
-#: inc/frontend/class-shortcodes.php:465
+#: inc/frontend/class-shortcodes.php:472
 msgid "Search while moving the map"
 msgstr ""
 
-#: inc/frontend/class-shortcodes.php:739
+#: inc/frontend/class-shortcodes.php:746
 msgctxt "Filter name"
 msgid "Submit"
 msgstr ""
 
-#: inc/functions/helper-functions.php:212
+#: inc/functions/helper-functions.php:223
 msgid "Accessible to people suffering from motor disabilities."
 msgstr ""
 
-#: inc/functions/helper-functions.php:213
-#: inc/functions/helper-functions.php:216
+#: inc/functions/helper-functions.php:224
+#: inc/functions/helper-functions.php:227
 msgid "Accessible to people suffering from mental disabilities."
 msgstr ""
 
-#: inc/functions/helper-functions.php:214
+#: inc/functions/helper-functions.php:225
 msgid "Accessible to people suffering from hearing impairments."
 msgstr ""
 
-#: inc/functions/helper-functions.php:215
+#: inc/functions/helper-functions.php:226
 msgid "Accessible to people suffering from visual impairments."
 msgstr ""
 
-#: inc/functions/helper-functions.php:217
+#: inc/functions/helper-functions.php:228
 msgid "Accessible to people suffering from intellectual disabilities."
 msgstr ""
 
-#: inc/functions/helper-functions.php:453
+#: inc/functions/helper-functions.php:471
 msgid "Fetching events... Please wait a moment."
 msgstr ""
 
-#: inc/functions/helper-functions.php:467
+#: inc/functions/helper-functions.php:485
 msgid "There was an error updating the events. Pleaser refresh the page and try again."
 msgstr ""
 
 #. translators: %s : next event relative timing
-#: inc/functions/helper-functions.php:500
+#: inc/functions/helper-functions.php:518
+#, php-format
 msgctxt "next event timing"
 msgid "In %s"
 msgstr ""
 
 #. translators: %s : last event relative timing
-#: inc/functions/helper-functions.php:502
+#: inc/functions/helper-functions.php:520
+#, php-format
 msgctxt "last event timing"
 msgid "%s ago"
 msgstr ""
 
 #: inc/functions/template-filters.php:66
-#: inc/functions/template-tags.php:1589
+#: inc/functions/template-tags.php:1588
 msgctxt "event navigation"
 msgid "Next event"
 msgstr ""
 
 #: inc/functions/template-filters.php:67
-#: inc/functions/template-tags.php:1590
+#: inc/functions/template-tags.php:1589
 msgctxt "event navigation"
 msgid "Previous event"
 msgstr ""
@@ -859,6 +870,7 @@ msgstr ""
 
 #. translators: %d: number of upcoming events
 #: inc/functions/template-tags.php:759
+#, php-format
 msgid "%d upcoming event."
 msgid_plural "%d upcoming events."
 msgstr[0] ""
@@ -871,6 +883,7 @@ msgstr ""
 
 #. translators: %d: number of passed events
 #: inc/functions/template-tags.php:762
+#, php-format
 msgid "%d passed event."
 msgid_plural "%d passed events."
 msgstr[0] ""
@@ -910,7 +923,7 @@ msgid "On site"
 msgstr ""
 
 #: inc/functions/template-tags.php:1031
-#: templates/event.php:24
+#: templates/event.php:23
 #: templates/legacy/event.php:24
 msgid "Online"
 msgstr ""
@@ -945,40 +958,44 @@ msgstr ""
 
 #. translators: %d minimum age
 #: inc/functions/template-tags.php:1133
+#, php-format
 msgctxt "Age field"
 msgid "From %d years old."
 msgstr ""
 
 #. translators: %d maximum age
 #: inc/functions/template-tags.php:1137
+#, php-format
 msgctxt "Age field"
 msgid "Up to %d years old."
 msgstr ""
 
 #. translators: %1$d minimum age, %2$d maximum age
 #: inc/functions/template-tags.php:1141
+#, php-format
 msgctxt "Age field"
 msgid "From %1$d to %2$d years old."
 msgstr ""
 
-#: inc/functions/template-tags.php:1313
+#: inc/functions/template-tags.php:1312
 msgid "Previous page"
 msgstr ""
 
-#: inc/functions/template-tags.php:1314
+#: inc/functions/template-tags.php:1313
 msgid "Next page"
 msgstr ""
 
-#: inc/functions/template-tags.php:1482
+#: inc/functions/template-tags.php:1481
 msgid "Download :"
 msgstr ""
 
-#: inc/functions/template-tags.php:1639
+#: inc/functions/template-tags.php:1638
 msgid "Back to list"
 msgstr ""
 
 #. translators: %s: event title
-#: inc/functions/template-tags.php:1700
+#: inc/functions/template-tags.php:1699
+#, php-format
 msgid "Add %s to favorites."
 msgstr ""
 
@@ -1016,11 +1033,11 @@ msgstr ""
 msgid "Displays an agenda preview widget."
 msgstr ""
 
-#: openagenda.php:206
+#: openagenda.php:209
 msgid "agenda"
 msgstr ""
 
-#: openagenda.php:243
+#: openagenda.php:246
 msgid "Documentation"
 msgstr ""
 
@@ -1228,6 +1245,7 @@ msgstr ""
 
 #. translators: %s: Filter label.
 #: assets/blocks/filter/index.js:2
+#, js-format
 msgid "%s filter: Filters are not initialized in the admin area. Please check your frontend."
 msgstr ""
 

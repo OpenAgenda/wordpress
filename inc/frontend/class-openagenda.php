@@ -153,6 +153,13 @@ class OpenAgenda {
 	protected $errors = array();
 
 	/**
+	 * Debug
+	 *
+	 * @var  bool $debug
+	 */
+	protected $debug = false;
+
+	/**
 	 * Parsed JSON response
 	 *
 	 * @var  array<string, mixed> $json
@@ -213,6 +220,7 @@ class OpenAgenda {
 		$settings      = get_option( 'openagenda_general_settings' );
 		$this->uid     = (string) $uid;
 		$this->api_key = ! empty( $settings['openagenda_api_key'] ) ? $settings['openagenda_api_key'] : '';
+		$this->debug   = ( defined( 'WP_DEBUG' ) && WP_DEBUG ) || ( defined( 'WP_DEBUG_LOG' ) && WP_DEBUG_LOG );
 
 		$this->options = $this->parse_options( $options, $use_context );
 		if ( ! empty( $this->get_option( 'api_key' ) ) ) {
@@ -227,8 +235,12 @@ class OpenAgenda {
 		$this->json         = $this->parse_response();
 
 		if ( $this->is_single() ) {
+			// The JSON is also sent to the browser in AJAX responses.
+			if ( ! empty( $this->json['event'] ) && ! $this->has_allowed_state( $this->json['event'] ) ) {
+				$this->json = array();
+			}
 			$this->events = ! empty( $this->json['event'] ) ? array( $this->json['event'] ) : array();
-			$this->total  = ! empty( $this->json['event'] ) ? 1 : 0;
+			$this->total  = count( $this->events );
 		} else {
 			$this->events = ! empty( $this->json['events'] ) && is_array( $this->json['events'] ) ? $this->json['events'] : array();
 			$this->total  = ! empty( $this->json['total'] ) ? (int) $this->json['total'] : 0;
@@ -241,6 +253,21 @@ class OpenAgenda {
 
 		$this->set_context();
 		$this->maybe_cache();
+	}
+
+
+	/**
+	 * Tells whether a single event can be displayed.
+	 *
+	 * The API returns single events whatever their state when the key gives access to unpublished events.
+	 *
+	 * @param  array<string, mixed> $event Event returned by the API.
+	 * @return bool  True for published events, and for the states requested by the site.
+	 */
+	private function has_allowed_state( $event ) {
+		$filters = $this->get_filters();
+		$states  = isset( $filters['state'] ) ? array_map( 'intval', (array) $filters['state'] ) : array( 2 );
+		return ! isset( $event['state'] ) || in_array( (int) $event['state'], $states, true );
 	}
 
 
@@ -514,7 +541,7 @@ class OpenAgenda {
 	public function get_api_url( $slug = '' ) {
 		$base_api_url = sprintf( '%s/agendas/%s/events', $this->base_api_url, $this->uid );
 		if ( $this->is_single() && '' !== $slug ) {
-			$base_api_url = sprintf( '%s/agendas/%s/events/slug/%s', $this->base_api_url, $this->uid, sanitize_text_field( $slug ) );
+			$base_api_url = sprintf( '%s/agendas/%s/events/slug/%s', $this->base_api_url, $this->uid, rawurlencode( sanitize_text_field( $slug ) ) );
 		}
 		return $base_api_url;
 	}
@@ -648,12 +675,16 @@ class OpenAgenda {
 			);
 			$response     = wp_safe_remote_get( $this->get_request_url(), $args );
 			$this->source = 'request';
-			Logger::log( sprintf( 'OpenAgenda request URL : %s', $this->get_request_url() ) );
+			if ( $this->debug ) {
+				error_log( sprintf( 'OpenAgenda request URL : %s', $this->get_request_url() ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			}
 		}
 
 		if ( is_wp_error( $response ) ) {
 			$this->errors[] = $response;
-			Logger::log( sprintf( 'OpenAgenda request error : %s', sanitize_text_field( $response->get_error_message() ) ), 'error' );
+			if ( $this->debug ) {
+				error_log( sprintf( 'OpenAgenda request error : %s', sanitize_text_field( $response->get_error_message() ) ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			}
 		}
 
 		return $response;

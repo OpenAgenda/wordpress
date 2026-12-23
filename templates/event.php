@@ -8,13 +8,12 @@
  * @version 3.0.0
  */
 
-$openagenda_date_range            = openagenda_get_field( 'dateRange' );
-$openagenda_location              = openagenda_get_field( 'location' );
-$openagenda_attendance_field      = openagenda_get_field( 'attendanceMode' );
-$openagenda_attendance_mode       = is_array( $openagenda_attendance_field ) && isset( $openagenda_attendance_field['id'] ) ? (int) $openagenda_attendance_field['id'] : (int) $openagenda_attendance_field;
-$openagenda_external              = isset( $atts ) ? isset( $atts['links'] ) && 'oa' === $atts['links'] : false;
-$openagenda_permalink             = openagenda_event_permalink( false, false, true, $openagenda_external );
-$openagenda_additional_attributes = $openagenda_external ? 'target="blank" rel="noopener noreferer"' : '';
+$openagenda_date_range       = openagenda_get_field( 'dateRange' );
+$openagenda_location         = openagenda_get_field( 'location' );
+$openagenda_attendance_field = openagenda_get_field( 'attendanceMode' );
+$openagenda_attendance_mode  = is_array( $openagenda_attendance_field ) && isset( $openagenda_attendance_field['id'] ) ? (int) $openagenda_attendance_field['id'] : (int) $openagenda_attendance_field;
+$openagenda_external         = isset( $atts ) ? isset( $atts['links'] ) && 'oa' === $atts['links'] : false;
+$openagenda_permalink        = openagenda_event_permalink( false, false, true, $openagenda_external );
 
 switch ( $openagenda_attendance_mode ) {
 	case '2': // Online.
@@ -29,7 +28,7 @@ switch ( $openagenda_attendance_mode ) {
 }
 ?>
 <article id="event-<?php openagenda_field( 'uid' ); ?>" class="oa-event oa-list-item">
-	<a class="oa-event-wrapper" href="<?php echo esc_url( $openagenda_permalink ); ?>" <?php echo esc_attr( $openagenda_additional_attributes ); ?>>
+	<a class="oa-event-wrapper" href="<?php echo esc_url( $openagenda_permalink ); ?>" <?php echo $openagenda_external ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>>
 		<?php openagenda_featured_badge(); ?>
 
 		<div class="oa-event-thumbnail">

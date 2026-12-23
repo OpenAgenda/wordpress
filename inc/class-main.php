@@ -57,12 +57,9 @@ class Main {
 		require_once OPENAGENDA_PATH . 'inc/frontend/class-openagenda.php';
 		require_once OPENAGENDA_PATH . 'inc/frontend/class-shortcodes.php';
 		require_once OPENAGENDA_PATH . 'inc/admin/class-customizer-settings.php';
-		require_once OPENAGENDA_PATH . 'inc/tools/class-logger.php';
-		require_once OPENAGENDA_PATH . 'inc/tools/class-tasks.php';
 		require_once OPENAGENDA_PATH . 'inc/blocks/class-blocks.php';
 		require_once OPENAGENDA_PATH . 'vendor/autoload.php';
 
-		$this->dependencies['tasks']           = new Tasks();
 		$this->dependencies['content-manager'] = new Content_Manager();
 		$this->dependencies['customizer']      = new Customizer_Settings();
 		$this->dependencies['shortcodes']      = new Shortcodes();
@@ -105,7 +102,7 @@ class Main {
 	 */
 	public function wp_head() {
 		$customizer_settings = get_option( 'openagenda_customizer' );
-		$main_color          = isset( $customizer_settings['main_color'] ) ? $customizer_settings['main_color'] : '#41acdd';
+		$main_color          = isset( $customizer_settings['main_color'] ) ? $customizer_settings['main_color'] : openagenda_get_default_main_color();
 		$openagenda_styles   = '';
 
 		if ( $main_color ) {
@@ -169,7 +166,7 @@ class Main {
 
 		wp_register_script( 'openagenda-main', OPENAGENDA_URL . 'assets/js/main.js', array(), OPENAGENDA_VERSION, true );
 		wp_register_script( 'openagenda-fontawesome', OPENAGENDA_URL . 'assets/js/fontawesome.js', array(), '5.15.4', true );
-		wp_register_script( 'openagenda-filters', OPENAGENDA_URL . 'assets/js/filters.js', array( 'openagenda-fontawesome' ), '3.3.0', true );
+		wp_register_script( 'openagenda-filters', OPENAGENDA_URL . 'assets/js/filters.js', array( 'openagenda-fontawesome' ), '3.3.2', true );
 
 		// Register map dependencies.
 		wp_register_style( 'oa-leaflet', OPENAGENDA_URL . 'assets/css/leaflet.css', array(), '1.9.4' );
@@ -416,12 +413,6 @@ class Main {
 							'default'     => $default_tiles,
 							'description' => __( 'The default map tile link can be found in your Integrations settings.', 'openagenda' ),
 						),
-						'map_auto'       => array(
-							'name'    => 'map_auto',
-							'label'   => __( 'Automatically update map on scroll ?', 'openagenda' ),
-							'type'    => 'checkbox',
-							'default' => false,
-						),
 					),
 				),
 				'openagenda_filter_relative' => array(
@@ -516,7 +507,7 @@ class Main {
 
 			// Merge filters in URL.
 			if ( ! empty( $_GET ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				$args = array_merge( $args, $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$args = array_merge( $args, openagenda_sanitize_visitor_filters( $_GET, (int) $post_id ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			}
 
 			// Merge default filters.

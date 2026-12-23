@@ -156,7 +156,6 @@ Displays a calendar. It takes the following parameters :
 Displays an interactive map to locate and search events. It takes the following parameters :
 
  * `map_tiles_link` : Lien tiles link to use. Defaults to `https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`
- * `map_auto` : Whether to automatically update map on scroll. 
 
 **`[openagenda_filter_ranges]`**
 

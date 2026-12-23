@@ -92,6 +92,11 @@ class Shortcodes implements Hookable {
 			return sprintf( '<p>%s</p>', __( 'Please provide a valid agenda UID to display in the agenda settings.', 'openagenda' ) );
 		}
 
+		// Assets are only loaded on agenda pages. Block previews are rendered in REST requests.
+		if ( ! is_singular( OPENAGENDA_POST_TYPE_SLUG ) && ! wp_is_serving_rest_request() ) {
+			return sprintf( '<p>%s</p>', __( 'This page is not an agenda page. Events may not display as expected.', 'openagenda' ) );
+		}
+
 		if ( ! $openagenda ) {
 			$args = array(
 				'size'      => (int) $atts['size'],
@@ -106,9 +111,9 @@ class Shortcodes implements Hookable {
 				$args['page']  = 1;
 			}
 
-			// Merge filters in URL.
-			if ( ! empty( $_GET ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				$args = array_merge( $args, $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			// Merge filters in URL. The parameters of REST requests are not event filters.
+			if ( ! empty( $_GET ) && ! wp_is_serving_rest_request() ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$args = array_merge( $args, openagenda_sanitize_visitor_filters( $_GET, (int) $post_id ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			}
 
 			// Merge default filters.
@@ -127,7 +132,9 @@ class Shortcodes implements Hookable {
 
 		$list_header = \openagenda_is_archive() ? \openagenda_get_list_header_html( $atts['view'] ) : '';
 		$event_html  = \openagenda_get_events_html( $atts['view'], ! $atts['infinite_scroll'] );
-		$html        = sprintf( '%s<div data-container-id="oa-wrapper" role="status">%s</div>', $list_header, $event_html );
+
+		// Only short messages are announced to screen readers, not the whole list.
+		$html = sprintf( '%s<div data-container-id="oa-wrapper">%s</div><div class="oa-sr-text" role="status" data-oa-status></div>', $list_header, $event_html );
 		return apply_filters( 'openagenda_events_html', $html, $atts );
 	}
 
@@ -361,7 +368,7 @@ class Shortcodes implements Hookable {
 			'dateFormatStyle' => 'php',
 		);
 
-		$ranges_filter = (bool) $atts['display_ranges'] ? $this->openagenda_filter_ranges(
+		$ranges_filter = ! in_array( $atts['display_ranges'], array( 'false', '0', '', 'off', 0, false ), true ) ? $this->openagenda_filter_ranges(
 			array(
 				'static_ranges' => $atts['ranges'],
 				'id'            => 'calendar-defined-ranges',
@@ -413,7 +420,7 @@ class Shortcodes implements Hookable {
 			'name' => 'timings',
 		);
 
-		$ranges = ! empty( $atts['static_ranges'] ) ? array_filter( array_map( 'trim', explode( ',', $atts['static_ranges'] ) ) ) : array();
+		$ranges = ! empty( $atts['static_ranges'] ) ? array_values( array_filter( array_map( 'trim', explode( ',', $atts['static_ranges'] ) ) ) ) : array();
 		if ( ! empty( $ranges ) ) {
 			$params['staticRanges'] = $ranges;
 		}
@@ -473,7 +480,7 @@ class Shortcodes implements Hookable {
 			'name'            => 'geo',
 			'tileUrl'         => $atts['map_tiles_link'],
 			'tileAttribution' => $atts['map_attribution'],
-			'searchWithMap'   => (bool) $atts['map_auto'],
+			'searchWithMap'   => ! in_array( $atts['map_auto'], array( 'false', '0', '', 'off', 0, false ), true ),
 			'searchMessage'   => $atts['map_auto_message'],
 		);
 
@@ -522,9 +529,9 @@ class Shortcodes implements Hookable {
 		);
 		$atts     = shortcode_atts( $defaults, $atts, 'openagenda_filter_preview' );
 
-		// Parse args and filters.
+		// Parse args and filters. A cleared number is not a number of events to display.
 		$args = array(
-			'size' => (int) $atts['size'],
+			'size' => '' === $atts['size'] ? $defaults['size'] : (int) $atts['size'],
 			'sort' => $atts['sort'],
 		);
 
@@ -627,13 +634,13 @@ class Shortcodes implements Hookable {
 			'display_on_single' => true,
 			'placeholder'       => '',
 		);
-		$atts     = shortcode_atts( $defaults, $atts, 'openagenda_filter_search' );
+		$atts     = shortcode_atts( $defaults, $this->restore_attribute_case( $atts, 'manualSearch' ), 'openagenda_filter_search' );
 
 		$params = array(
 			'type'         => 'search',
 			'name'         => 'search',
 			'placeholder'  => $atts['placeholder'],
-			'manualSearch' => (bool) $atts['manualSearch'],
+			'manualSearch' => ! in_array( $atts['manualSearch'], array( 'false', '0', '', 'off', 0, false ), true ),
 		);
 
 		$filter = sprintf(
@@ -681,7 +688,7 @@ class Shortcodes implements Hookable {
 			'options'           => 'score,lastTimingWithFeatured.asc,timingsWithFeatured.asc',
 			'defaultValue'      => $sort ?? 'lastTimingWithFeatured.asc',
 		);
-		$atts     = shortcode_atts( $defaults, $atts, 'openagenda_filter_sort' );
+		$atts     = shortcode_atts( $defaults, $this->restore_attribute_case( $atts, 'defaultValue' ), 'openagenda_filter_sort' );
 
 		$params = array(
 			'type'         => 'sort',
@@ -689,7 +696,7 @@ class Shortcodes implements Hookable {
 			'defaultValue' => $atts['defaultValue'],
 		);
 
-		$options = array_filter( array_map( 'trim', explode( ',', $atts['options'] ) ) );
+		$options = array_values( array_filter( array_map( 'trim', explode( ',', $atts['options'] ) ) ) );
 		if ( ! empty( $options ) ) {
 			$params['options'] = $options;
 		} else {
@@ -741,7 +748,7 @@ class Shortcodes implements Hookable {
 			'display_on_single' => true,
 			'button_label'      => __( 'Refresh events', 'openagenda' ),
 		);
-		$atts     = shortcode_atts( $defaults, $atts, 'openagenda_filter_sort' );
+		$atts     = shortcode_atts( $defaults, $atts, 'openagenda_filter_submit' );
 
 		if ( $manual_submit ) {
 			$filter = sprintf( '<div class="oa-widget oa-submit-widget"><button type="submit" class="oa-button">%s</button></div>', esc_html( $atts['button_label'] ) );
@@ -755,6 +762,22 @@ class Shortcodes implements Hookable {
 		}
 
 		return apply_filters( 'openagenda_filter_submit', $filter, $uid, $atts );
+	}
+
+	/**
+	 * Restores the case of a documented attribute, as WordPress converts attribute names to lowercase.
+	 *
+	 * @param  array<string,string>|string $atts Attributes passed to the shortcode.
+	 * @param  string                      $name Documented attribute name.
+	 * @return array<string,string>
+	 */
+	private function restore_attribute_case( $atts, $name ) {
+		$atts      = (array) $atts;
+		$lowercase = strtolower( $name );
+		if ( isset( $atts[ $lowercase ] ) && ! isset( $atts[ $name ] ) ) {
+			$atts[ $name ] = $atts[ $lowercase ];
+		}
+		return $atts;
 	}
 
 	/**

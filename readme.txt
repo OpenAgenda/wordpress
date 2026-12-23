@@ -1,7 +1,7 @@
 === OpenAgenda ===
 Contributors: openagenda, vincentdubroeucq
 Tags: openagenda, agenda, calendar, event, events
-Requires at least: 5.0
+Requires at least: 6.6
 Tested up to: 7.1.5
 Stable tag: 3.1.0
 Requires PHP: 7.4.1
@@ -137,7 +137,6 @@ Displays a calendar. It takes the following parameters :
 Displays an interactive map to locate and search events. It takes the following parameters :
 
  * `map_tiles_link` : Lien tiles link to use. Defaults to `https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`
- * `map_auto` : Whether to automatically update map on scroll. 
 
 **`[openagenda_filter_ranges]`**
 
@@ -238,15 +237,7 @@ You can find more thorough documentation on [https://developers.openagenda.com/e
 == Upgrade Notice ==
 
 = 3.1.0 =
-This version contains new blocks for building your agenda template with the site editor. Please note that filter blocks are not initialized in the site editor, and won't display properly. They only work on the front end.
- 
-* Improvement : Added Events block and Filter block
-* Improvement : Updated React Filters JS
-* Improvement : Added a setting to allow to submit filters manually.
-* Improvement : Added sort filter and manual submit button widget.
-* Improvement : Added support for manual search submit for Search filter.
-* Fix : Fixed openagenda_get_locale() triggering fatal errors on non-agenda pages
-* Fix : Fixed load more triggering indefinitely when at the end of event list.
+Includes a security fix: updating is recommended. Requires WordPress 6.6. Calendars are now called agendas; the URLs of existing sites do not change. If you did not choose a main color, buttons and links use the new OpenAgenda blue, except with legacy templates.
 
 = 3.0.0 =
 This version contains new updated templates. If you experience issues on the front end, check the _Use legacy templates_ checkbox in the settings page.
@@ -256,6 +247,27 @@ This version contains new updated templates. If you experience issues on the fro
 * Improvement : Updated React Filters JS
 
 == Changelog ==
+
+= 3.1.0 =
+Filter blocks are not initialized in the editor: check them on the front end.
+
+* Security : Hardened the handling of requests sent by visitors.
+* Improvement : Added Events, Filter and Preview blocks, to build your agenda template with the site editor.
+* Improvement : Added a setting to submit filters manually, and a submit button widget.
+* Improvement : Added sort filter.
+* Improvement : Added support for manual search submit for Search filter.
+* Improvement : Added a setting to display all event states.
+* Improvement : Added a setting to hide filter widgets on single event views.
+* Improvement : Renamed "calendars" to "agendas". New installations use the `/agenda/` URL prefix, existing sites keep their URLs.
+* Improvement : New default main color, `#1d77ce`, for better contrast. Legacy templates and custom colors are unchanged.
+* Improvement : Accessibility : visible keyboard focus, better contrast, shorter screen reader announcements, focus kept after submitting filters, named calendar controls.
+* Improvement : Updated React Filters JS to 3.3.2.
+* Improvement : Requires WordPress 6.6.
+* Improvement : Removed the "Automatically update map on scroll" setting, which no longer had any effect.
+* Fix : Fixed openagenda_get_locale() triggering fatal errors on non-agenda pages.
+* Fix : Fixed load more triggering indefinitely when at the end of event list.
+* Fix : Fixed template tags ignoring event UIDs passed as strings.
+* Fix : Fixed empty phone links in legacy templates.
 
 = 3.0.2 =
 * Improvement : Added status badge when event status is not default (scheduled).

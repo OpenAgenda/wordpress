@@ -100,7 +100,7 @@ class Customizer_Settings implements Hookable {
 		if ( empty( $this->settings ) ) {
 			$this->settings = array(
 				'openagenda_customizer[main_color]' => array(
-					'default'           => '#41acdd',
+					'default'           => openagenda_get_default_main_color(),
 					'sanitize_callback' => 'sanitize_hex_color',
 					'transport'         => 'postMessage',
 					'control'           => array(

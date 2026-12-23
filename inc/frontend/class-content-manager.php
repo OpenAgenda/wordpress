@@ -27,6 +27,13 @@ class Content_Manager implements Hookable {
 	protected $template_has_block = false;
 
 	/**
+	 * Agendas to restore once the content of a post is rendered in the REST API
+	 *
+	 * @var  list<OpenAgenda|null>
+	 */
+	private $rest_agendas = array();
+
+	/**
 	 * Register all the hooks
 	 */
 	public function register_hooks() {
@@ -39,6 +46,8 @@ class Content_Manager implements Hookable {
 		add_filter( 'body_class', array( $this, 'body_class' ), 10, 1 );
 		add_filter( 'document_title_parts', array( $this, 'document_title_parts' ), 10, 1 );
 		add_filter( 'the_content', array( $this, 'the_content' ), 8, 1 );
+		add_filter( 'the_content', array( $this, 'start_rest_content' ), PHP_INT_MIN, 1 );
+		add_filter( 'the_content', array( $this, 'end_rest_content' ), PHP_INT_MAX, 1 );
 		add_filter( 'write_your_story', array( $this, 'write_your_story' ), 10, 2 );
 		add_filter( 'get_pages', array( $this, 'get_front_pages' ), 10, 2 );
 		add_action( 'pre_get_posts', array( $this, 'allow_calendars_front_page' ) );
@@ -312,15 +321,90 @@ class Content_Manager implements Hookable {
 		}
 		$display_content = openagenda_is_archive() ? get_post_meta( get_the_ID(), 'oa-calendar-content-on-archive', true ) : get_post_meta( get_the_ID(), 'oa-calendar-content-on-single', true );
 
-		if ( (bool) ! $this->template_has_block ) {
-			if ( 'yes' !== $display_content ) {
-				$content = '[openagenda]';
-			} elseif ( ! has_shortcode( $content, 'openagenda' ) && ! has_block( 'openagenda/events' ) ) {
-				$content .= '[openagenda]';
-			}
+		if ( $this->template_has_block ) {
+			return 'yes' === $display_content ? $content : '';
+		}
+
+		if ( 'yes' !== $display_content ) {
+			$content = '[openagenda]';
+		} elseif ( ! has_shortcode( $content, 'openagenda' ) && ! $this->has_events_block( (string) get_post_field( 'post_content', get_the_ID(), 'raw' ) ) ) {
+			$content .= '[openagenda]';
 		}
 
 		return $content;
+	}
+
+
+	/**
+	 * Starts the content of a post without the agenda of the previous one, as REST requests may render several posts.
+	 *
+	 * @param  string $content  Content.
+	 * @return string  $content
+	 */
+	public function start_rest_content( $content ) {
+		global $openagenda;
+		if ( wp_is_serving_rest_request() ) {
+			$this->rest_agendas[] = $openagenda;
+			$openagenda           = null;
+		}
+		return $content;
+	}
+
+
+	/**
+	 * Restores the agenda in use before the content of a post was rendered in a REST request.
+	 *
+	 * @param  string $content  Content.
+	 * @return string  $content
+	 */
+	public function end_rest_content( $content ) {
+		global $openagenda;
+		if ( ! empty( $this->rest_agendas ) ) {
+			$openagenda = array_pop( $this->rest_agendas );
+		}
+		return $content;
+	}
+
+
+	/**
+	 * Tells whether some block markup displays the Events block, directly or in a template part, a pattern or a synced pattern.
+	 *
+	 * @param  string        $content  Block markup.
+	 * @param  array<string> $visited  Template parts and patterns already searched.
+	 * @return bool
+	 */
+	private function has_events_block( $content, $visited = array() ) {
+		if ( has_block( 'openagenda/events', $content ) ) {
+			return true;
+		}
+
+		$blocks = has_blocks( $content ) ? parse_blocks( $content ) : array();
+		while ( ! empty( $blocks ) ) {
+			$block  = array_shift( $blocks );
+			$blocks = array_merge( $blocks, $block['innerBlocks'] );
+			$attrs  = $block['attrs'];
+			$id     = sprintf( '%s:%s', $block['blockName'], $attrs['slug'] ?? $attrs['ref'] ?? '' );
+			if ( in_array( $id, $visited, true ) ) {
+				continue;
+			}
+
+			$inner = '';
+			if ( 'core/template-part' === $block['blockName'] && ! empty( $attrs['slug'] ) ) {
+				$part  = get_block_template( sprintf( '%s//%s', $attrs['theme'] ?? get_stylesheet(), $attrs['slug'] ), 'wp_template_part' );
+				$inner = $part ? $part->content : '';
+			} elseif ( 'core/block' === $block['blockName'] && ! empty( $attrs['ref'] ) ) {
+				$pattern = get_post( (int) $attrs['ref'] );
+				$inner   = $pattern && 'wp_block' === $pattern->post_type && 'publish' === $pattern->post_status ? $pattern->post_content : '';
+			} elseif ( 'core/pattern' === $block['blockName'] && ! empty( $attrs['slug'] ) ) {
+				$pattern = \WP_Block_Patterns_Registry::get_instance()->get_registered( $attrs['slug'] );
+				$inner   = $pattern ? $pattern['content'] : '';
+			}
+
+			if ( '' !== $inner && $this->has_events_block( $inner, array_merge( $visited, array( $id ) ) ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 
@@ -333,7 +417,7 @@ class Content_Manager implements Hookable {
 	public function template_has_block( $template ) {
 		global $_wp_current_template_content;
 		if ( isset( $_wp_current_template_content ) && is_string( $_wp_current_template_content ) ) {
-			$this->template_has_block = has_block( 'openagenda/events', $_wp_current_template_content );
+			$this->template_has_block = $this->has_events_block( $_wp_current_template_content );
 		}
 		return $template;
 	}
@@ -488,13 +572,17 @@ class Content_Manager implements Hookable {
 		);
 
 		if ( $openagenda->is_single() ) {
-			$properties['og:url'] = esc_url( \openagenda_get_field( 'permalink' ) );
+			// Unknown events have no permalink.
+			$permalink = \openagenda_get_field( 'permalink' );
+			if ( ! empty( $permalink ) ) {
+				$properties['og:url'] = esc_url( $permalink );
+			}
 
 			$event          = openagenda_get_event();
 			$image_filename = ! empty( $event['image']['filename'] ) ? $event['image']['filename'] : '';
 			$image_url      = ! empty( $image_filename ) && ! empty( $event['image']['base'] ) ? trailingslashit( $event['image']['base'] ) . $image_filename : false;
 			$description    = \openagenda_get_field( 'description' );
-			if ( '' !== $description ) {
+			if ( ! empty( $description ) ) {
 				$properties['og:description'] = wp_strip_all_tags( $description );
 			}
 			if ( $image_url ) {

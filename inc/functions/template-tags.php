@@ -22,13 +22,13 @@ function openagenda_get_event( $uid = '' ) {
 	// Default to current event in the loop.
 	$event = $openagenda->get_current_event();
 
-	if ( '' !== $uid ) {
+	if ( ! empty( $uid ) ) {
 		$events = $openagenda->get_events();
 		$events = array_values(
 			array_filter(
 				$events,
 				function ( $item ) use ( $uid ) {
-					return $uid === $item['uid'];
+					return (string) $uid === (string) $item['uid'];
 				}
 			)
 		);
@@ -240,7 +240,7 @@ function openagenda_get_additional_field( $field, $uid = '', $args = array() ) {
 	if ( ! $event ) {
 		return '';
 	}
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -576,7 +576,7 @@ function openagenda_event_image( $size = '', $uid = '' ) {
  */
 function openagenda_event_location_image( $uid = '', $display = true ) {
 	$event = openagenda_get_event( $uid );
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -611,7 +611,7 @@ function openagenda_event_location_image( $uid = '', $display = true ) {
  */
 function openagenda_event_timing( $format = 'date', $uid = '', $display = true ) {
 	$event = openagenda_get_event( $uid );
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -669,7 +669,7 @@ function openagenda_event_timing( $format = 'date', $uid = '', $display = true )
  */
 function openagenda_event_timings( $uid = '', $display = true ) {
 	$event = openagenda_get_event( $uid );
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -780,7 +780,7 @@ function openagenda_get_events_total_html( $display = true ) {
  */
 function openagenda_event_map( $uid = '', $display = true ) {
 	$event = openagenda_get_event( $uid );
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -819,7 +819,7 @@ function openagenda_event_map( $uid = '', $display = true ) {
  */
 function openagenda_event_share_buttons( $uid = '', $display = true ) {
 	$event = openagenda_get_event( $uid );
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -898,7 +898,7 @@ function openagenda_event_share_buttons( $uid = '', $display = true ) {
  */
 function openagenda_event_share_button( $uid = '', $display = true ) {
 	$event = openagenda_get_event( $uid );
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -930,7 +930,7 @@ function openagenda_event_share_button( $uid = '', $display = true ) {
  */
 function openagenda_event_registration_methods( $uid = '', $display = true ) {
 	$event = openagenda_get_event( $uid );
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -994,7 +994,7 @@ function openagenda_event_registration_methods( $uid = '', $display = true ) {
  */
 function openagenda_event_attendance_mode( $uid = '', $display = true ) {
 	$event = openagenda_get_event( $uid );
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -1019,7 +1019,7 @@ function openagenda_event_attendance_mode( $uid = '', $display = true ) {
  */
 function openagenda_get_attendance_mode_label( $uid = '' ) {
 	$event = openagenda_get_event( $uid );
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -1052,7 +1052,7 @@ function openagenda_get_attendance_mode_label( $uid = '' ) {
  */
 function openagenda_get_event_status_label( $uid = '' ) {
 	$event = openagenda_get_event( $uid );
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -1119,7 +1119,7 @@ function openagenda_status_badge( $uid = '', $display = true ) {
  */
 function openagenda_get_event_age_label( $uid = '' ) {
 	$event = openagenda_get_event( $uid );
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -1155,7 +1155,7 @@ function openagenda_get_event_age_label( $uid = '' ) {
  */
 function openagenda_event_links( $field, $uid = '', $display = true ) {
 	$event = openagenda_get_event( $uid );
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -1197,7 +1197,7 @@ function openagenda_event_links( $field, $uid = '', $display = true ) {
 function openagenda_event_accessibility( $uid = '', $display = true ) {
 
 	$event = openagenda_get_event( $uid );
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -1267,11 +1267,10 @@ function openagenda_pagination( $args = array() ) {
 					<?php
 					if ( $link['url'] ) {
 						$classes = $link['active'] ? 'oa-page-link active' : 'oa-page-link';
-						$aria    = $link['active'] ? 'aria-current="page"' : '';
 						if ( $link['active'] ) {
-							printf( '<span class="%s" %s >%s</span>', esc_attr( $classes ), esc_attr( $aria ), esc_html( $link['label'] ) );
+							printf( '<span class="%s" aria-current="page">%s</span>', esc_attr( $classes ), esc_html( $link['label'] ) );
 						} else {
-							printf( '<a href="%s" class="%s" %s >%s</a>', esc_url( $link['url'] ), esc_attr( $classes ), esc_attr( $aria ), esc_html( $link['label'] ) );
+							printf( '<a href="%s" class="%s">%s</a>', esc_url( $link['url'] ), esc_attr( $classes ), esc_html( $link['label'] ) );
 						}
 					} else {
 						printf( '<span class="oa-dots">%s</span>', esc_html( $link['label'] ) );
@@ -1411,7 +1410,7 @@ function openagenda_get_permalink( $uid = '' ) {
 	}
 
 	$permalink = false;
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $openagenda->get_uid();
 	}
 	if ( OPENAGENDA_POST_TYPE_SLUG === get_post_type() && ! $openagenda->is_preview() ) {
@@ -1455,7 +1454,7 @@ function openagenda_exports( $uid = '', $display = true ) {
 		return '';
 	}
 
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $openagenda->get_uid();
 	}
 
@@ -1561,7 +1560,7 @@ function openagenda_get_adjacent_event_link( $direction = 'next', $uid = '' ) {
 	}
 
 	$event = openagenda_get_event( $uid );
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -1684,7 +1683,7 @@ function openagenda_favorite_badge( $uid = '', $display = true ) {
 	if ( ! $event ) {
 		return false;
 	}
-	if ( '' === $uid ) {
+	if ( empty( $uid ) ) {
 		$uid = $event['uid'];
 	}
 
@@ -1759,13 +1758,13 @@ function openagenda_language_switcher( $uid = '', $display = true ) {
 		if ( ! $event ) {
 			return '';
 		}
-		if ( '' === $uid ) {
+		if ( empty( $uid ) ) {
 			$uid = $event['uid'];
 		}
 		$base_url      = openagenda_event_permalink( $uid, false, false );
 		$all_languages = array_unique( array_keys( $event['title'] ) );
 	} else {
-		if ( '' === $uid ) {
+		if ( empty( $uid ) ) {
 			$uid = $openagenda->get_uid();
 		}
 		$base_url      = openagenda_get_permalink();
@@ -1806,7 +1805,7 @@ function openagenda_language_switcher( $uid = '', $display = true ) {
 function openagenda_event_schema( $uid = '' ) {
 	global $openagenda;
 	if ( $openagenda && is_singular( OPENAGENDA_POST_TYPE_SLUG ) ) {
-		if ( '' === $uid ) {
+		if ( empty( $uid ) ) {
 			$uid = openagenda_get_field( 'uid' );
 		}
 		$schema = openagenda_get_event_schema( $uid );

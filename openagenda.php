@@ -11,7 +11,7 @@
  * License:     GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires PHP: 7.4.1
- * Requires at least: 5.0
+ * Requires at least: 6.6
  * Tested up to: 7.1.5
  *
  * @package OpenAgenda
@@ -78,7 +78,6 @@ register_deactivation_hook( __FILE__, 'openagenda_deactivation' );
  * @return void
  */
 function openagenda_deactivation() {
-	wp_clear_scheduled_hook( 'openagenda_cleanup_logs' );
 	flush_rewrite_rules();
 }
 
@@ -150,7 +149,8 @@ function openagenda_update_version() {
 		$is_existing_install = openagenda_is_existing_install();
 		update_option( 'openagenda_post_type_slug', $is_existing_install ? 'oa-calendar' : 'oa-agenda' );
 		if ( ! $is_existing_install ) {
-			flush_rewrite_rules();
+			// It is too early to flush the URL rules : WordPress rebuilds them later in the request when they are missing.
+			delete_option( 'rewrite_rules' );
 		}
 	}
 
@@ -171,16 +171,19 @@ function openagenda_update_version() {
  * @return bool
  */
 function openagenda_is_existing_install() {
-	$calendars = get_posts(
-		array(
-			'post_type'   => array( 'oa-calendar', 'oa-agenda' ),
-			'post_status' => array( 'publish', 'future', 'draft', 'pending', 'private', 'trash' ),
-			'numberposts' => 1,
-			'fields'      => 'ids',
-		)
-	);
-	if ( ! empty( $calendars ) ) {
-		return true;
+	// Agendas are kept when the plugin is uninstalled : "oa-agenda" ones come from a previous installation of 3.1.0 or later.
+	foreach ( array( 'oa-agenda', 'oa-calendar' ) as $post_type ) {
+		$agendas = get_posts(
+			array(
+				'post_type'   => $post_type,
+				'post_status' => array( 'publish', 'future', 'draft', 'pending', 'private', 'trash' ),
+				'numberposts' => 1,
+				'fields'      => 'ids',
+			)
+		);
+		if ( ! empty( $agendas ) ) {
+			return 'oa-calendar' === $post_type;
+		}
 	}
 	// The version alone is not enough : it is kept in the database when the plugin is uninstalled.
 	return false !== get_option( 'openagenda_version' ) && ! empty( get_option( 'openagenda_general_settings' ) );
