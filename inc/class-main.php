@@ -102,7 +102,7 @@ class Main {
 	 */
 	public function wp_head() {
 		$customizer_settings = get_option( 'openagenda_customizer' );
-		$main_color          = isset( $customizer_settings['main_color'] ) ? $customizer_settings['main_color'] : '#41acdd';
+		$main_color          = isset( $customizer_settings['main_color'] ) ? $customizer_settings['main_color'] : openagenda_get_default_main_color();
 		$openagenda_styles   = '';
 
 		if ( $main_color ) {

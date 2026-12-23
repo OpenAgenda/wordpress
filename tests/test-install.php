@@ -81,4 +81,38 @@ class InstallTest extends WP_UnitTestCase {
 		openagenda_update_version();
 		$this->assertSame( array( 'old' => 'rule' ), get_option( 'rewrite_rules' ) );
 	}
+
+	/**
+	 * The default color depends on the templates, and never replaces the color chosen for the site.
+	 *
+	 * @dataProvider main_color_data_provider
+	 * @param bool   $legacy   Whether the site uses the legacy templates.
+	 * @param string $color    Color chosen in the Customizer, if any.
+	 * @param string $expected Color printed in the page.
+	 */
+	public function test_main_color( $legacy, $color, $expected ) {
+		update_option( 'openagenda_general_settings', array( 'openagenda_use_legacy_templates' => $legacy ) );
+		if ( $color ) {
+			update_option( 'openagenda_customizer', array( 'main_color' => $color ) );
+		} else {
+			delete_option( 'openagenda_customizer' );
+		}
+		ob_start();
+		( new \OpenAgenda\Main() )->wp_head();
+		$this->assertStringContainsString( "--oa-main-color: {$expected} ", ob_get_clean() );
+	}
+
+	/**
+	 * Templates, chosen color and expected color.
+	 *
+	 * @return array<string, array{0: bool, 1: string, 2: string}>
+	 */
+	public function main_color_data_provider() {
+		return array(
+			'new templates'               => array( false, '', '#1d77ce' ),
+			'legacy templates'            => array( true, '', '#41acdd' ),
+			'new templates, own color'    => array( false, '#aa0000', '#aa0000' ),
+			'legacy templates, own color' => array( true, '#aa0000', '#aa0000' ),
+		);
+	}
 }

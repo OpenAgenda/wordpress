@@ -42,6 +42,17 @@ function openagenda_get_template( $slug ) {
 
 
 /**
+ * Returns the main color used when none was chosen in the Customizer.
+ * Legacy templates keep their original color.
+ *
+ * @return  string  Hexadecimal color.
+ */
+function openagenda_get_default_main_color() {
+	return openagenda_use_legacy_templates() ? '#41acdd' : '#1d77ce';
+}
+
+
+/**
  * Returns whether legacy templates should be used.
  *
  * @return  bool  $use_legacy_templates  Option value.
