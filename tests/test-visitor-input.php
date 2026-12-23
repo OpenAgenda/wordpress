@@ -82,8 +82,14 @@ class VisitorInputTest extends WP_Ajax_UnitTestCase {
 					break;
 				case 'shortcode':
 				case 'block':
-					$GLOBALS['post'] = get_post( $this->post_id ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-					$_GET            = $input;
+					remove_filter( 'pre_http_request', array( $this, 'capture_request' ), 10 );
+					add_filter( 'pre_http_request', '__return_empty_array' );
+					$this->go_to( get_permalink( $this->post_id ) );
+					remove_filter( 'pre_http_request', '__return_empty_array' );
+					add_filter( 'pre_http_request', array( $this, 'capture_request' ), 10, 3 );
+					$GLOBALS['openagenda'] = null;
+					$GLOBALS['post']       = get_post( $this->post_id ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+					$_GET                  = $input;
 					if ( 'block' === $entry ) {
 						( new \OpenAgenda\Blocks( array( $this, 'entry_points' ) ) )->init_editor_agenda( $this->post_id );
 					} else {

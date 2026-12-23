@@ -92,6 +92,11 @@ class Shortcodes implements Hookable {
 			return sprintf( '<p>%s</p>', __( 'Please provide a valid agenda UID to display in the agenda settings.', 'openagenda' ) );
 		}
 
+		// Assets are only loaded on agenda pages. Block previews are rendered in REST requests.
+		if ( ! is_singular( OPENAGENDA_POST_TYPE_SLUG ) && ! wp_is_serving_rest_request() ) {
+			return sprintf( '<p>%s</p>', __( 'This page is not an agenda page. Events may not display as expected.', 'openagenda' ) );
+		}
+
 		if ( ! $openagenda ) {
 			$args = array(
 				'size'      => (int) $atts['size'],
