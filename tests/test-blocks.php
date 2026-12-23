@@ -280,4 +280,128 @@ class BlocksTest extends WP_UnitTestCase {
 			$this->assertSame( $expected, substr_count( $html, 'href="tel:' ) );
 		}
 	}
+
+	/**
+	 * Displays the content of the agenda, as in a block template.
+	 *
+	 * @param string $template Content of the block template.
+	 * @param string $display  Value of the "display content" setting.
+	 * @return string
+	 */
+	private function render_in_template( $template, $display ) {
+		wp_update_post(
+			array(
+				'ID'           => $this->post_id,
+				'post_content' => 'Introduction',
+			)
+		);
+		update_post_meta( $this->post_id, 'oa-calendar-content-on-archive', $display );
+		$this->go_to( get_permalink( $this->post_id ) );
+		$GLOBALS['_wp_current_template_content'] = $template; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WordPress global.
+		apply_filters( 'template_include', '' );
+		the_post();
+		$html = apply_filters( 'the_content', get_the_content() );
+		unset( $GLOBALS['_wp_current_template_content'] );
+		return $html;
+	}
+
+	/**
+	 * Templates displaying the events follow the "display content" setting, and list the events once.
+	 */
+	public function test_templates_displaying_the_events() {
+		$pattern_id = self::factory()->post->create(
+			array(
+				'post_type'    => 'wp_block',
+				'post_content' => '<!-- wp:group --><div class="wp-block-group"><!-- wp:openagenda/events /--></div><!-- /wp:group -->',
+			)
+		);
+		$part_id    = self::factory()->post->create(
+			array(
+				'post_type'    => 'wp_template_part',
+				'post_name'    => 'agenda-part',
+				'post_content' => sprintf( '<!-- wp:block {"ref":%d} /-->', $pattern_id ),
+			)
+		);
+		wp_set_post_terms( $part_id, get_stylesheet(), 'wp_theme' );
+		register_block_pattern(
+			'openagenda-tests/events',
+			array(
+				'title'   => 'Events',
+				'content' => '<!-- wp:openagenda/events /-->',
+			)
+		);
+
+		foreach ( array(
+			'<!-- wp:openagenda/events /-->',
+			sprintf( '<!-- wp:block {"ref":%d} /-->', $pattern_id ),
+			'<!-- wp:template-part {"slug":"agenda-part"} /-->',
+			'<!-- wp:pattern {"slug":"openagenda-tests/events"} /-->',
+		) as $template ) {
+			$html = $this->render_in_template( $template, 'yes' );
+			$this->assertStringContainsString( 'Introduction', $html, $template );
+			$this->assertStringNotContainsString( 'oa-wrapper', $html, $template );
+			$this->assertSame( '', trim( $this->render_in_template( $template, '' ) ), $template );
+		}
+		unregister_block_pattern( 'openagenda-tests/events' );
+
+		// Other templates get the events from the content.
+		$this->assertSame( 1, substr_count( $this->render_in_template( '<!-- wp:post-content /-->', 'yes' ), 'oa-wrapper' ) );
+		$this->assertStringContainsString( 'oa-wrapper', $this->render_in_template( '<!-- wp:post-content /-->', '' ) );
+	}
+
+	/**
+	 * A stray comma does not change the format of the lists sent to the filters.
+	 */
+	public function test_lists_with_a_stray_comma() {
+		$this->go_to( get_permalink( $this->post_id ) );
+		$html = do_shortcode( '[openagenda_filter_sort options=",score,,timings.asc"]' );
+		$this->assertSame( array( 0, 1 ), array_keys( $this->get_params( $html, 'data-oa-widget-params' )['options'] ) );
+		$html = do_shortcode( '[openagenda_filter_ranges static_ranges=",today,,tomorrow"]' );
+		$this->assertSame( array( 0, 1 ), array_keys( $this->get_params( $html )['staticRanges'] ) );
+	}
+
+	/**
+	 * A cleared number of events falls back to the default.
+	 */
+	public function test_preview_block_with_a_cleared_number_of_events() {
+		do_blocks( '<!-- wp:openagenda/preview {"settings":{"uid":"76126842","size":""}} /-->' );
+		$this->assertStringContainsString( 'size=3', end( $this->urls ) );
+	}
+
+	/**
+	 * The editor receives plain text labels.
+	 */
+	public function test_editor_labels_have_no_entities() {
+		$data = wp_scripts()->get_data( 'openagenda-preview-editor-script', 'data' );
+		$this->assertStringContainsString( 'openagendaPreviewSettings', $data );
+		$this->assertStringNotContainsString( '&nbsp;', $data );
+	}
+
+	/**
+	 * Unknown events have no empty sharing tags.
+	 */
+	public function test_unknown_event_has_no_empty_sharing_tags() {
+		$empty = function () {
+			return array(
+				'headers'  => array(),
+				'body'     => '{}',
+				'response' => array(
+					'code'    => 404,
+					'message' => 'Not Found',
+				),
+				'cookies'  => array(),
+				'filename' => null,
+			);
+		};
+		add_filter( 'pre_http_request', $empty, 20 );
+		$this->go_to( add_query_arg( 'slug', 'unknown', get_permalink( $this->post_id ) ) );
+		remove_filter( 'pre_http_request', $empty, 20 );
+		$this->assertTrue( $GLOBALS['openagenda']->is_single() );
+		ob_start();
+		( new \OpenAgenda\Content_Manager() )->wp_head_meta();
+		$html = ob_get_clean();
+		$this->assertStringContainsString( 'og:title', $html );
+		$this->assertStringNotContainsString( 'og:url', $html );
+		$this->assertStringNotContainsString( 'og:description', $html );
+	}
 }

@@ -420,7 +420,7 @@ class Shortcodes implements Hookable {
 			'name' => 'timings',
 		);
 
-		$ranges = ! empty( $atts['static_ranges'] ) ? array_filter( array_map( 'trim', explode( ',', $atts['static_ranges'] ) ) ) : array();
+		$ranges = ! empty( $atts['static_ranges'] ) ? array_values( array_filter( array_map( 'trim', explode( ',', $atts['static_ranges'] ) ) ) ) : array();
 		if ( ! empty( $ranges ) ) {
 			$params['staticRanges'] = $ranges;
 		}
@@ -529,9 +529,9 @@ class Shortcodes implements Hookable {
 		);
 		$atts     = shortcode_atts( $defaults, $atts, 'openagenda_filter_preview' );
 
-		// Parse args and filters.
+		// Parse args and filters. A cleared number is not a number of events to display.
 		$args = array(
-			'size' => (int) $atts['size'],
+			'size' => '' === $atts['size'] ? $defaults['size'] : (int) $atts['size'],
 			'sort' => $atts['sort'],
 		);
 
@@ -696,7 +696,7 @@ class Shortcodes implements Hookable {
 			'defaultValue' => $atts['defaultValue'],
 		);
 
-		$options = array_filter( array_map( 'trim', explode( ',', $atts['options'] ) ) );
+		$options = array_values( array_filter( array_map( 'trim', explode( ',', $atts['options'] ) ) ) );
 		if ( ! empty( $options ) ) {
 			$params['options'] = $options;
 		} else {
